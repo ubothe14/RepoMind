@@ -1,0 +1,91 @@
+1
+00:00:00,220 --> 00:00:03,633
+Imagine joining a project and getting your first ticket. When
+
+2
+00:00:03,633 --> 00:00:06,704
+someone signs out, does their old session still work?
+
+3
+00:00:07,262 --> 00:00:10,114
+Let's use RepoMind to find out. Paste a public
+
+4
+00:00:10,114 --> 00:00:12,650
+GitHub link, choose a branch, and import it.
+
+5
+00:00:13,220 --> 00:00:16,590
+Here we're exploring RepoMind's own code. These fifty seven
+
+6
+00:00:16,590 --> 00:00:19,961
+files belong to one commit. Sync checks for updates.
+
+7
+00:00:20,512 --> 00:00:22,708
+We can filter the file tree and
+
+8
+00:00:22,708 --> 00:00:24,591
+open the security module right here.
+
+9
+00:00:25,137 --> 00:00:28,363
+Code analysis breaks down the languages, identifies frameworks,
+
+10
+00:00:28,363 --> 00:00:31,187
+and links each finding to a file.
+
+11
+00:00:31,762 --> 00:00:34,861
+The dependency graph maps imports. We can export
+
+12
+00:00:34,861 --> 00:00:37,960
+a Mermaid diagram, or switch to request flows.
+
+13
+00:00:38,512 --> 00:00:42,853
+Here's the logout route. It calls revokeSession, which removes the record
+
+14
+00:00:42,853 --> 00:00:46,799
+from MongoDB. Our test confirms the old cookie stops working.
+
+15
+00:00:47,345 --> 00:00:50,836
+Ollama and Chroma index the code locally, so we can
+
+16
+00:00:50,836 --> 00:00:53,978
+search by meaning and ask questions in plain English.
+
+17
+00:00:54,553 --> 00:00:57,768
+Chat keeps a history. Citations link to the
+
+18
+00:00:57,768 --> 00:01:00,982
+original lines, and the assistant flags missing evidence.
+
+19
+00:01:01,553 --> 00:01:04,756
+Once we understand the code, the studio can draft
+
+20
+00:01:04,756 --> 00:01:07,959
+a README, an API reference, or an onboarding guide.
+
+21
+00:01:08,512 --> 00:01:11,908
+It also reviews files and summarizes commits and pull
+
+22
+00:01:11,908 --> 00:01:15,304
+requests. Edit the draft, then export it as Markdown.
+
+23
+00:01:15,845 --> 00:01:19,530
+Explore RepoMind on GitHub. Built by Utkarsh Bothe.
