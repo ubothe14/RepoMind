@@ -1,3 +1,4 @@
+import { chatRouter } from "./chat";
 import { buildIndex, local, retrieve, RetrievalError } from "./rag";
 import { analyze } from "./analysis";
 import express from "express";
@@ -198,6 +199,14 @@ export function repositoryRoutes(http = fetch) {
     });
     return files;
   }
+  router.use(
+    "/repositories/:repoId/chats",
+    chatRouter(
+      find,
+      sources,
+      async (key) => (await Blob.findById(key).lean())?.text,
+    ),
+  );
   const indexing = new Set<string>();
   router.post("/repositories/:id/index", async (req, res) => {
     const repo = await find(req.params.id, res);

@@ -43,3 +43,7 @@ Keep prompts and source out of logs. External Gemini generation requires explici
 ## Local retrieval implementation
 
 Phase 5 uses direct loopback REST adapters in apps/api/src/rag.ts. Tree-sitter declaration ranges and Markdown headings guide splitting. Fallback windows use at most 60 lines and 1,500 UTF-16 units, with up to four overlapping lines. Oversized lines are split by code point. Embedding batches contain up to 16 inputs. A pipeline revision and model digest guard reuse. Search uses the Nomic query prefix, fetches up to 32 cosine neighbors, checks chunk IDs against the current manifest and removes overlapping spans. See DATABASE.md for publication semantics. Durable jobs and a persistent chunk manifest remain future work.
+
+## Phase 6 local assistant
+
+The API retrieves using the question and a short portion of the preceding question. Up to three previously completed turns and the current source excerpts are passed as untrusted context to local Ollama with no tools. The server translates streamed JSON into SSE. Unknown source labels, missing labels and explicit lack of evidence produce an abstention. Only labels resolved against retrieved chunks can open saved source. This validates provenance, not factual entailment. Monaco loads on first citation and uses local assets.

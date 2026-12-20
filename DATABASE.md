@@ -43,3 +43,9 @@ The optional repositories.vectorIndex subdocument stores name, version, snapshot
 A rebuild reads reusable vectors from the previous collection, verifies the staged count and model digest, then conditionally updates the pointer using owner, repository, snapshot and prior collection name. Failed staging leaves the prior pointer intact. Successful replacement removes the old collection. Sync keeps the old pointer for reuse but disables retrieval until publication for the current snapshot.
 
 If the collection is lost, rebuild from source. A crash, ambiguous MongoDB write or failed cleanup can leave an orphaned collection. Stop writers and compare collection names against all live pointers before manually reclaiming any orphan. Index deletion does not remove the MongoDB source cache.
+
+## Phase 6 history
+
+Mongoose creates chatturns with one document per question and response. No migration is required. A unique index covers ownerId, repoId, conversationId and requestId. Conversations are grouped from turns by ID. Each turn includes the snapshot, repository name, commit SHA, status, timestamps and citations containing a label, file path, blob SHA and inclusive line range.
+
+After a branch moves, citations resolve through retained owner and GitHub repository scoped blobs. Do not reclaim blobs referenced by saved turns. Restore chatturns, repositories and sourceblobs together. Removing a vector index leaves history untouched. Turns left streaming after process failure appear interrupted when there is no matching active stream. In-flight tracking assumes one API process.

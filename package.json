@@ -11,7 +11,8 @@
     "e2e": "playwright test",
     "ollama": "tsx apps/api/src/local-service.ts ollama",
     "chroma": "tsx apps/api/src/local-service.ts chroma",
-    "test:rag": "tsx tests/rag-live.ts && tsx tests/rag-api-live.ts"
+    "test:rag": "tsx tests/rag-live.ts && tsx tests/rag-api-live.ts",
+    "test:chat": "tsx tests/chat-live.ts"
   },
   "dependencies": {
     "@octokit/rest": "^22.0.1",
@@ -24,6 +25,7 @@
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
     "lucide-react": "^1.94.0",
+    "monaco-editor": "^0.52.2",
     "mongoose": "^8.24.15",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -65,3 +65,16 @@ In another terminal run npm run ollama. While it is serving, use .data/rag/ollam
 - npm run test:rag uses the real local services and disposable collections with a small two-file fixture. The API check also starts temporary MongoDB. The tested configuration used Ollama 0.40.25, nomic-embed-text (768 dimensions), ChromaDB 1.5.9 and an RTX 3050 Laptop GPU.
 - After syncing a changed branch, build a new index. Unchanged path and content inputs reuse vectors when the model and pipeline versions match. **Remove index** deletes the branch vector collection and keeps source files.
 - Indexing runs in the request, with a limit of 20,000 chunks. Cold model loads may take time. Retrieval re-parses the current snapshot to verify evidence. Long-line excerpts can cover part of a line. Very long inputs can exceed the model context and fail the build. No large-repository latency or answer-quality benchmark has been run.
+
+## Repository chat
+
+With the local services running, pull qwen2.5-coder:3b once with Ollama. The portable Windows command is .data/rag/ollama/ollama.exe pull qwen2.5-coder:3b. This checkout already has the model installed locally. A fresh clone requires both the chat and embedding models.
+
+1. Select an imported branch. Build its semantic index if needed.
+2. Click Open chat and ask a question. Stop cancels generation. Draft text may change when source labels are checked.
+3. Open a source button under the answer to see the original file with inclusive lines highlighted in read-only Monaco. The GitHub link opens the pinned commit.
+4. Use Conversation history to reopen earlier exchanges. After a sync changes the snapshot, build the new index and start a new chat. Older threads remain readable.
+
+Questions and completed answers are stored in local MongoDB. The signed-out workspace is shared on this installation. Removing an index retains conversation history and source. There is no automatic history expiry. Source labels establish where excerpts came from. Check the cited lines before relying on a claim.
+
+Run npm run test:chat with both models, Chroma and Ollama available. It creates a temporary MongoDB database and a disposable vector collection. The local evaluation checks ten fixture questions, five missing features and the original file ranges. It does not measure accuracy on arbitrary projects.

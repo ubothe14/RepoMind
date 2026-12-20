@@ -100,3 +100,6 @@ details[open] summary svg:last-child {
 .folder + .folder {
   border: 0;
 }
+.monaco-editor .citation-range {
+  background: rgba(139, 92, 246, 0.3);
+}

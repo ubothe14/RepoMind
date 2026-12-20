@@ -83,3 +83,18 @@ Use the same owner-scoped repository ID and current snapshotId as analysis. All 
 | DELETE /api/v1/repositories/:id/index | Drop the branch index, leaving source intact. Returns 204. |
 
 Repository detail includes optional vectorIndex metadata. Enable search only when snapshot IDs match. A stale or missing index returns 409. Service failures return 503. An empty snapshot returns 422 and oversized chunk sets return 413. Results are limited to eight non-overlapping excerpts and 8,000 UTF-16 code units.
+
+## Implemented Phase 6 chat
+
+These repository-scoped routes replace the proposed conversation routes above. The server derives the owner and loads the selected repository before looking up any history. The base is /api/v1/repositories/:repoId/chats.
+
+| Method and suffix | Result |
+| --- | --- |
+| GET base | Conversations ordered by last activity with _id, title, snapshotId, commitSha and updatedAt |
+| GET /:conversationId | Chronological turns including question, answer, status and citations |
+| GET /:conversationId/:requestId/source/:label | Original file text for a saved citation. URL-encode the complete bracketed label. |
+| POST base | JSON with snapshotId, question (1–1,000 characters), requestId (UUID) and optional conversationId (UUID). Omit conversationId to start a thread named by its first question. |
+
+POST uses same-origin fetch and SSE. The first request ID becomes the conversation ID. A start event returns conversationId. Each delta has provisional text. The done event contains the authoritative saved turn with status complete or insufficient_evidence and all citations. Replace the draft with that turn. A terminal error has code, message and retryable. Read history to recover from disconnection.
+
+Reusing an identical completed request replays delta and done. Interrupted requests require fresh IDs. Stale snapshots, missing indexes and simultaneous requests on one thread return 409 before streaming. New turns can only use the current indexed snapshot.

@@ -1,3 +1,4 @@
+import { ChatPanel } from "./ChatPanel";
 import { SearchPanel } from "./SearchPanel";
 import { AnalysisPanel } from "./AnalysisPanel";
 import { useState } from "react";
@@ -353,6 +354,11 @@ export function Explorer({ owner }: { owner: string }) {
           </div>
           {detail.data && (
             <>
+              <ChatPanel
+                key={"chat-" + owner + detail.data.snapshotId}
+                owner={owner}
+                repo={detail.data}
+              />
               <SearchPanel
                 key={detail.data.snapshotId}
                 repo={detail.data}
