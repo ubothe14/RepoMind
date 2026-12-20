@@ -6,7 +6,7 @@ The supplied tracker marked Phase 2 complete at 10%. The initial workspace conta
 - [ ] **2. Foundation** — Reported complete elsewhere. Locate the existing project first. Verify React/Vite, Express, MongoDB, design system and GitHub OAuth/JWT behavior. If unavailable, scaffold the foundation with a loopback-only local mode. Record runnable commands and smoke tests.
 - [x] **3. GitHub integration** — Resolve public repositories, choose branches, import a pinned tree, browse source and sync. Test limits, rate errors and unchanged revisions.
 - [x] **4. Analysis** — Parse supported languages, report stack evidence, imports, file counts and language distribution. Test malformed files, moves and missing imports.
-- [ ] **5. Retrieval** — Index chunks with Ollama and Chroma. Verify incremental reuse, deletion, isolation and recovery after failed publication.
+- [x] **5. Retrieval** — Index chunks with Ollama and Chroma. Verify incremental reuse, deletion, isolation and recovery after failed publication.
 - [ ] **6. Assistant** — Stream repository answers, persist history and open verified Monaco ranges. Pass the question suite in the PRD and demonstrate abstention.
 - [ ] **7. Architecture** — Explore dependency edges with React Flow and export Mermaid diagrams. Distinguish inferred request flows from observed execution.
 - [ ] **8. Documentation and review** — Generate grounded README, API and onboarding drafts. Add maintainability suggestions and commit and pull request summaries with evidence.
@@ -29,3 +29,7 @@ Public branch selection, pinned imports, file browsing and manual sync are avail
 ### Phase 4 local implementation
 
 The analyzer inspected 24 files at published commit 2bfc992, returning 52 dependency references, 175 symbols and 13 distinct recognized technologies. Fixtures cover malformed JSON and TypeScript, missing imports and moved targets. Browser checks cover filtering and commit-pinned line links. Analysis runs on demand. Persistent incremental analysis and project-specific alias resolution remain open.
+
+### Phase 5 local implementation
+
+The production build, eight Vitest tests and four browser tests passed. Real Ollama and ChromaDB checks verified ranking, reuse and deletion on a two-file fixture. Deterministic tests cover isolation and failed publication. Search returns pinned excerpts. Background indexing, performance evaluation on larger repositories and generated answers remain open.

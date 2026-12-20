@@ -1,3 +1,4 @@
+import { SearchPanel } from "./SearchPanel";
 import { AnalysisPanel } from "./AnalysisPanel";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -351,11 +352,18 @@ export function Explorer({ owner }: { owner: string }) {
             </Button>
           </div>
           {detail.data && (
-            <AnalysisPanel
-              owner={owner}
-              key={"analysis-" + detail.data.snapshotId}
-              repo={detail.data}
-            />
+            <>
+              <SearchPanel
+                key={detail.data.snapshotId}
+                repo={detail.data}
+                refresh={detail.refetch}
+              />
+              <AnalysisPanel
+                owner={owner}
+                key={"analysis-" + detail.data.snapshotId}
+                repo={detail.data}
+              />
+            </>
           )}
           {detail.data && (
             <Viewer

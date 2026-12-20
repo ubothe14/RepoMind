@@ -35,3 +35,11 @@ Sync writes immutable blobs first, then replaces the manifest using the previous
 ## Phase 4 analysis
 
 No migration or persistent analysis collections are required. The API reads only blobs listed in the selected owner and repository manifest. Each analysis request recomputes declarations and resolves references against that snapshot. The proposed edges collection and persistent parser cache remain future work.
+
+## Phase 5 vector storage
+
+The optional repositories.vectorIndex subdocument stores name, version, snapshotId and count. No migration is required. Existing branches start unindexed. A random collection per build isolates each owner, branch and snapshot through its MongoDB pointer. Only server-selected names are used. Chroma stores embeddings and line metadata. Text is reconstructed from the current MongoDB manifest and returned only for matching chunk IDs.
+
+A rebuild reads reusable vectors from the previous collection, verifies the staged count and model digest, then conditionally updates the pointer using owner, repository, snapshot and prior collection name. Failed staging leaves the prior pointer intact. Successful replacement removes the old collection. Sync keeps the old pointer for reuse but disables retrieval until publication for the current snapshot.
+
+If the collection is lost, rebuild from source. A crash, ambiguous MongoDB write or failed cleanup can leave an orphaned collection. Stop writers and compare collection names against all live pointers before manually reclaiming any orphan. Index deletion does not remove the MongoDB source cache.

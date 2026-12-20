@@ -1,3 +1,4 @@
+import { buildIndex, local, retrieve, RetrievalError } from "./rag";
 import { analyze } from "./analysis";
 import express from "express";
 import mongoose from "mongoose";
@@ -35,6 +36,18 @@ const schema = new mongoose.Schema(
     branch: String,
     commitSha: String,
     snapshotId: String,
+    vectorIndex: {
+      type: new mongoose.Schema(
+        {
+          name: { type: String, required: true },
+          version: { type: String, required: true },
+          snapshotId: { type: String, required: true },
+          count: { type: Number, required: true },
+        },
+        { _id: false },
+      ),
+      default: undefined,
+    },
     files: [{ path: String, sha: String }],
     excluded: [{ path: String, reason: String }],
   },
@@ -168,10 +181,7 @@ export function repositoryRoutes(http = fetch) {
   router.get("/repositories/:id", async (req, res) => {
     res.json(await find(req.params.id, res));
   });
-  router.get("/repositories/:id/analysis", async (req, res) => {
-    const repo = await find(req.params.id, res);
-    if (!repo.snapshotId || repo.snapshotId !== req.query.snapshotId)
-      throw new Problem(409, "Snapshot changed. Refresh and retry.");
+  async function sources(repo: Awaited<ReturnType<typeof find>>) {
     const keys = repo.files.map((file) =>
       [repo.ownerId, repo.githubId, file.sha].join(":"),
     );
@@ -186,6 +196,92 @@ export function repositoryRoutes(http = fetch) {
         );
       return { path: file.path, text };
     });
+    return files;
+  }
+  const indexing = new Set<string>();
+  router.post("/repositories/:id/index", async (req, res) => {
+    const repo = await find(req.params.id, res);
+    if (!repo.snapshotId || repo.snapshotId !== req.body?.snapshotId)
+      throw new Problem(409, "Snapshot changed. Refresh and retry.");
+    const key = String(repo._id);
+    if (indexing.has(key)) throw new Problem(409, "Index already building.");
+    indexing.add(key);
+    try {
+      const result = await buildIndex(
+        await sources(repo),
+        repo.snapshotId,
+        repo.vectorIndex ?? undefined,
+        async (ref) => {
+          const update = await Repo.updateOne(
+            {
+              ...scope(res),
+              _id: repo._id,
+              snapshotId: repo.snapshotId,
+              "vectorIndex.name": repo.vectorIndex?.name ?? null,
+            },
+            { $set: { vectorIndex: ref } },
+          );
+          return update.modifiedCount === 1;
+        },
+      );
+      res.json({ ...result, snapshotId: repo.snapshotId });
+    } finally {
+      indexing.delete(key);
+    }
+  });
+  router.post("/repositories/:id/search", async (req, res) => {
+    const repo = await find(req.params.id, res);
+    if (
+      !repo.snapshotId ||
+      req.body?.snapshotId !== repo.snapshotId ||
+      repo.vectorIndex?.snapshotId !== repo.snapshotId
+    )
+      throw new Problem(409, "Build the index for this snapshot first.");
+    const query = req.body?.query;
+    requireInput(
+      typeof query === "string" &&
+        query.trim().length > 0 &&
+        query.length <= 1000,
+      "Enter a query of up to 1,000 characters.",
+    );
+    const matches = await retrieve(
+      await sources(repo),
+      repo.vectorIndex,
+      query.trim(),
+    );
+    res.json({
+      snapshotId: repo.snapshotId,
+      commitSha: repo.commitSha,
+      matches,
+    });
+  });
+  router.delete("/repositories/:id/index", async (req, res) => {
+    const repo = await find(req.params.id, res);
+    if (
+      !repo.snapshotId ||
+      req.body?.snapshotId !== repo.snapshotId ||
+      indexing.has(String(repo._id))
+    )
+      throw new Problem(409, "Refresh or wait for indexing.");
+    if (repo.vectorIndex) {
+      await local.remove(repo.vectorIndex.name);
+      await Repo.updateOne(
+        {
+          ...scope(res),
+          _id: repo._id,
+          "vectorIndex.name": repo.vectorIndex.name,
+        },
+        { $unset: { vectorIndex: 1 } },
+      );
+    }
+    res.sendStatus(204);
+  });
+
+  router.get("/repositories/:id/analysis", async (req, res) => {
+    const repo = await find(req.params.id, res);
+    if (!repo.snapshotId || repo.snapshotId !== req.query.snapshotId)
+      throw new Problem(409, "Snapshot changed. Refresh and retry.");
+    const files = await sources(repo);
     const result = await analyze(files);
     res.json({
       snapshotId: repo.snapshotId,
@@ -335,7 +431,7 @@ export function repositoryRoutes(http = fetch) {
     }
   });
   const errors: express.ErrorRequestHandler = (error, _req, res, _next) => {
-    if (error instanceof Problem) {
+    if (error instanceof Problem || error instanceof RetrievalError) {
       res.status(error.status).json({ message: error.message });
       return;
     }

@@ -43,3 +43,25 @@ Select an imported branch and click **Analyze repository**. Existing snapshots w
 - Symbols include functions, variables, classes, methods and TypeScript declarations. Select a source location to open the commit and inclusive line range on GitHub.
 
 Analysis runs on demand in the API process. Large snapshots may delay other requests. No repository scripts are run. The live smoke command also checks that the published repository yields symbols, dependencies and technology evidence.
+
+## Semantic code search
+
+Open a saved branch, select **Build index**, then ask a short question in **Search code**. The results are ranked excerpts with links to the exact commit and inclusive lines. Similarity alone does not establish relevance. Chat generation belongs to Phase 6.
+
+### Local services
+
+Keep MongoDB and the app running. Start Ollama on 127.0.0.1 port 11434 and ChromaDB on 127.0.0.1 port 8000. Only use these unauthenticated services on a trusted machine. Run ollama pull nomic-embed-text once. Indexing and queries use local HTTP with the model digest checked against the index. No hosted embeddings or API keys are needed.
+
+On this Windows installation the portable services are already set up. To restart them use npm run ollama and npm run chroma in separate terminals. For another Windows checkout, unpack the official Ollama Windows archive into .data/rag/ollama and create the isolated Chroma environment below. The runtime folders, data and logs are ignored by Git.
+
+    python -m venv .data/rag/venv
+    .data/rag/venv/Scripts/python.exe -m pip install chromadb==1.5.9
+    npm run chroma
+
+In another terminal run npm run ollama. While it is serving, use .data/rag/ollama/ollama.exe pull nomic-embed-text. For other platforms use ollama serve and chroma run --host 127.0.0.1 --port 8000 --path .data/rag/chroma.
+
+### Verification and limits
+
+- npm run test:rag uses the real local services and disposable collections with a small two-file fixture. The API check also starts temporary MongoDB. The tested configuration used Ollama 0.40.25, nomic-embed-text (768 dimensions), ChromaDB 1.5.9 and an RTX 3050 Laptop GPU.
+- After syncing a changed branch, build a new index. Unchanged path and content inputs reuse vectors when the model and pipeline versions match. **Remove index** deletes the branch vector collection and keeps source files.
+- Indexing runs in the request, with a limit of 20,000 chunks. Cold model loads may take time. Retrieval re-parses the current snapshot to verify evidence. Long-line excerpts can cover part of a line. Very long inputs can exceed the model context and fail the build. No large-repository latency or answer-quality benchmark has been run.

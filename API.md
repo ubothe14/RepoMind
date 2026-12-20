@@ -71,3 +71,15 @@ GET /api/v1/repositories/:id/analysis?snapshotId=... reads the current owner-sco
 | edges | Import specifier in name, kind (internal, external, builtin or unresolved), path, line range and nullable target path |
 
 All line ranges are one-based and inclusive. Evidence links must use the returned commit. Counts represent static observations on included files.
+
+## Phase 5 retrieval
+
+Use the same owner-scoped repository ID and current snapshotId as analysis. All three requests require a JSON body containing snapshotId and the usual matching Origin header.
+
+| Method and route | Behavior |
+| --- | --- |
+| POST /api/v1/repositories/:id/index | Build or replace a local collection. Returns snapshotId, count, reused and cleanupPending. |
+| POST /api/v1/repositories/:id/search | Also supply query of 1–1,000 characters. Returns snapshotId, commitSha and matches with id, path, startLine, endLine and text. |
+| DELETE /api/v1/repositories/:id/index | Drop the branch index, leaving source intact. Returns 204. |
+
+Repository detail includes optional vectorIndex metadata. Enable search only when snapshot IDs match. A stale or missing index returns 409. Service failures return 503. An empty snapshot returns 422 and oversized chunk sets return 413. Results are limited to eight non-overlapping excerpts and 8,000 UTF-16 code units.

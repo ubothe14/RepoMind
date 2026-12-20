@@ -8,7 +8,10 @@
     "test": "vitest run",
     "start": "tsx apps/api/src/server.ts --serve",
     "db": "tsx apps/api/src/database.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "ollama": "tsx apps/api/src/local-service.ts ollama",
+    "chroma": "tsx apps/api/src/local-service.ts chroma",
+    "test:rag": "tsx tests/rag-live.ts && tsx tests/rag-api-live.ts"
   },
   "dependencies": {
     "@octokit/rest": "^22.0.1",
