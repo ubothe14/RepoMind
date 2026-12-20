@@ -39,3 +39,6 @@ Only validated citations become links. A done frame with status insufficient_evi
 ## Errors
 
 Before streaming return JSON such as `{"code":"MODEL_UNAVAILABLE","message":"Start the local model service.","retryable":true}`. Use 400 for malformed input, 404 for missing or inaccessible resources, 409 for state conflicts, 413 for size limits, 422 for unsupported content, 429 with Retry-After for throttling and 503 for unavailable dependencies. Never expose upstream credentials or stack traces.
+## Implemented local foundation
+
+GET /api/v1/session returns database and configured booleans plus user (null or id and name). GET /api/v1/auth/github starts sign-in. GET /api/v1/auth/github/callback consumes a single-use state, exchanges the code with PKCE and sets a one-hour HttpOnly SameSite=Lax cookie over local HTTP. POST /api/v1/auth/logout requires a matching Origin and clears the cookie with 204. Secure cookies and HTTPS are required before remote deployment. The repository endpoints above remain proposed.

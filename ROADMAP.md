@@ -18,3 +18,6 @@ The supplied tracker marked Phase 2 complete at 10%. The initial workspace conta
 Phases 2–6 form the first product slice. Bring automated checks, local Docker dependencies, privacy safeguards and setup instructions forward as each feature lands. Require the applicable Phase 9 and 10 checks before distributing the MVP. Phases 7 and 8 can follow the first release.
 
 Private repository permissions, Google OAuth, team roles, advanced agents, complexity analytics and provider usage dashboards require later scope review. Keep external AI disabled by default.
+### Phase 2 local implementation
+
+The GitHub repository was empty before the planning push. The local foundation now includes the React dashboard, Express session routes, Mongoose user storage and GitHub OAuth with JWT cookies. See README.md for setup. Live OAuth verification remains pending.
