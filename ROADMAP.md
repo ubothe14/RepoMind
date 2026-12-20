@@ -1,0 +1,20 @@
+# RepoMind development tracker
+
+The supplied tracker marked Phase 2 complete at 10%. The initial workspace contained no application files or Git metadata. Track planning separately until foundation evidence is available. Checkboxes below record locally verified deliverables.
+
+- [x] **1. Planning** — [PRD](PRD.md), [architecture and layout](ARCHITECTURE.md), [storage](DATABASE.md), [API](API.md), [agent guide](AGENTS.md) and this tracker.
+- [ ] **2. Foundation** — Reported complete elsewhere. Locate the existing project first. Verify React/Vite, Express, MongoDB, design system and GitHub OAuth/JWT behavior. If unavailable, scaffold the foundation with a loopback-only local mode. Record runnable commands and smoke tests.
+- [ ] **3. GitHub integration** — Resolve public repositories, choose branches, import a pinned tree, browse source and sync. Test limits, rate errors and unchanged revisions.
+- [ ] **4. Analysis** — Parse supported languages, report stack evidence, imports, file counts and language distribution. Test malformed files, moves and missing imports.
+- [ ] **5. Retrieval** — Index chunks with Ollama and Chroma. Verify incremental reuse, deletion, isolation and recovery after failed publication.
+- [ ] **6. Assistant** — Stream repository answers, persist history and open verified Monaco ranges. Pass the question suite in the PRD and demonstrate abstention.
+- [ ] **7. Architecture** — Explore dependency edges with React Flow and export Mermaid diagrams. Distinguish inferred request flows from observed execution.
+- [ ] **8. Documentation and review** — Generate grounded README, API and onboarding drafts. Add maintainability suggestions and commit and pull request summaries with evidence.
+- [ ] **9. Quality and privacy** — Run regression, isolation, cleanup, performance and failure recovery suites. Record results and unresolved risks.
+- [ ] **10. Delivery** — Verify a clean Docker setup, GitHub Actions checks, backup and restore instructions and local deployment documentation. Evaluate optional free hosting separately.
+
+## Release sequence
+
+Phases 2–6 form the first product slice. Bring automated checks, local Docker dependencies, privacy safeguards and setup instructions forward as each feature lands. Require the applicable Phase 9 and 10 checks before distributing the MVP. Phases 7 and 8 can follow the first release.
+
+Private repository permissions, Google OAuth, team roles, advanced agents, complexity analytics and provider usage dashboards require later scope review. Keep external AI disabled by default.

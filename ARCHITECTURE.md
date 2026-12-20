@@ -1,0 +1,42 @@
+# RepoMind architecture
+
+Proposed local deployment for the [MVP](PRD.md). Bind the web entry point to loopback and keep storage and model services internal. Serve the SPA and API under one origin.
+
+## Components
+
+- React, Vite and TypeScript with Tailwind and shadcn/ui. TanStack Query owns server data. Zustand holds selections and panel state. Monaco displays immutable source.
+- Express and TypeScript expose the [API](API.md). A worker claims durable MongoDB jobs. Start with one worker and bounded download concurrency.
+- Octokit reads GitHub metadata, branches, trees and blobs. Tree-sitter extracts declarations and import edges. LangChain.js adapters handle embeddings and chat.
+- MongoDB with Mongoose stores [metadata and history](DATABASE.md). Local files hold source blobs. Local Chroma stores searchable vectors. Ollama supplies both model types by default.
+- Later add React Flow and Mermaid for diagrams and LangGraph.js for multi-step workflows.
+
+## Proposed repository layout
+
+    apps/web/src/         features, components, API client
+    apps/api/src/         routes, authentication, services
+    apps/worker/src/      job runner and recovery
+    packages/contracts/   shared validation and event schemas
+    packages/indexer/     filtering, parsing and chunking
+    packages/rag/         retrieval, providers and citation checks
+    tests/fixtures/       versioned example repositories
+    tests/e2e/            Playwright journeys
+    infra/                Docker and local configuration
+    .github/workflows/    continuous integration
+
+Reconcile these paths with any recovered foundation before scaffolding.
+
+## Import and sync
+
+1. Parse an owner and repository name. Call only the configured GitHub API through Octokit. Verify public visibility on every sync. Resolve the selected branch once to a commit SHA.
+2. Read the tree at that SHA. Reject truncated or oversized results. Skip symlinks, submodules, binaries, generated output, vendored dependencies, lockfiles and likely secrets such as .env files and private keys. Never execute repository code or install its packages.
+3. Compare paths and blob SHAs with the active manifest. Reuse unchanged artifacts when parser, chunker and model versions match. Recompute path-dependent imports on moves and re-resolve edges against the new manifest. Omit deleted paths.
+4. Split declarations into chunks with original line spans. Use bounded overlapping line windows for oversized declarations or text fallback. Embed changed chunks only. Copy reusable vectors into the staging snapshot with fresh identifiers.
+5. Validate file and vector counts before atomically switching the active snapshot pointer. Preserve the old pointer on failure. Reclaim abandoned staging data after expired leases. An unchanged SHA and pipeline version is a no-op.
+
+## Question to source
+
+Pin a conversation to one ready snapshot. Embed the question with the indexing model. Retrieve up to eight matches filtered by owner, repository and snapshot. Check membership against MongoDB, deduplicate overlapping spans and fit source excerpts into the model context budget.
+
+Treat excerpts as untrusted data. Give the model opaque excerpt IDs and no execution tools. Stream provisional text, then resolve referenced IDs to server-owned ranges. Reject unknown IDs and unsupported source claims during validation where detectable. If evidence is missing, return an explicit abstention. Valid ranges alone cannot establish factual accuracy, so evaluate answer quality separately.
+
+Keep prompts and source out of logs. External Gemini generation requires explicit opt-in explaining what excerpts and conversation data leave the machine. Keep embeddings local. Require authenticated ownership checks before enabling remote access.

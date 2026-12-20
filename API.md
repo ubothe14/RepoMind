@@ -1,0 +1,41 @@
+# HTTP API proposal
+
+Base path is /api/v1. JSON unless streaming. Local mode uses a server-selected owner and loopback access with host and origin checks. Reject cross-origin mutations. Future OAuth sessions use short-lived JWTs in secure HttpOnly cookies with CSRF protection. Never accept an owner ID from the client.
+
+| Method and path | Input | Success |
+| --- | --- | --- |
+| POST /github/resolve | url | 200 fullName, defaultBranch, branches, nextCursor |
+| GET /github/branches | fullName, cursor | 200 branches, nextCursor |
+| POST /repositories | url, branch | 202 repoId, jobId |
+| GET /repositories | cursor | 200 items, nextCursor |
+| GET /repositories/:repoId | — | 200 state, branch, activeSnapshotId, commitSha, stats, exclusions |
+| POST /repositories/:repoId/sync | empty object | 202 jobId |
+| GET /jobs/:jobId | — | 200 state, counts, errorCode |
+| GET /repositories/:repoId/files | snapshotId, cursor | 200 items with fileId, path, language, nextCursor |
+| GET /repositories/:repoId/files/:fileId | snapshotId | 200 path, commitSha, text |
+| POST /repositories/:repoId/conversations | empty object | 201 conversationId, snapshotId pinned to active revision |
+| GET /repositories/:repoId/conversations | cursor | 200 items, nextCursor |
+| GET /conversations/:id/messages | cursor | 200 items, nextCursor |
+| POST /conversations/:id/messages | requestId, question | 200 text/event-stream |
+| DELETE /repositories/:repoId | — | 202 cleanup jobId |
+
+GET inputs are query parameters. Use opaque cursors and return null at the end. Check parent membership for every nested ID. Duplicate import returns 409 with the existing accessible repoId. Concurrent sync returns the active sync job. Poll jobs until terminal.
+
+## Streaming example
+
+Use fetch with a POST body and consume SSE frames separated by blank lines. Each data field is JSON. Example identifiers are illustrative.
+
+    event: delta
+    data: {"text":"The profile route is registered in routes.ts."}
+
+    event: citation
+    data: {"id":"s1","fileId":"f1","path":"src/routes.ts","commitSha":"abc123","startLine":12,"endLine":18}
+
+    event: done
+    data: {"messageId":"m1","status":"complete","citationIds":["s1"]}
+
+Only validated citations become links. A done frame with status insufficient_evidence and an empty citation list represents abstention. A terminal error frame carries code, message and retryable. On disconnect cancel generation and mark partial output interrupted. Reusing a requestId replays a completed response or returns 409 for an unfinished request. Retry interrupted questions with a fresh ID.
+
+## Errors
+
+Before streaming return JSON such as `{"code":"MODEL_UNAVAILABLE","message":"Start the local model service.","retryable":true}`. Use 400 for malformed input, 404 for missing or inaccessible resources, 409 for state conflicts, 413 for size limits, 422 for unsupported content, 429 with Retry-After for throttling and 503 for unavailable dependencies. Never expose upstream credentials or stack traces.
