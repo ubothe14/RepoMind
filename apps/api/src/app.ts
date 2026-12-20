@@ -1,3 +1,4 @@
+import { repositoryRoutes } from "./repositories";
 import express from "express";
 import cookieParser from "cookie-parser";
 import mongoose from "mongoose";
@@ -146,6 +147,24 @@ export function createApp(
   api.post("/auth/logout", (_req, res) => {
     res.clearCookie("session", cookie).sendStatus(204);
   });
+  api.use((req, res, next) => {
+    res.locals.ownerId = "local";
+    if (configured && req.cookies.session) {
+      try {
+        const claims = jwt.verify(req.cookies.session, key!, {
+          algorithms: ["HS256"],
+          issuer: "repomind",
+          audience: origin,
+        });
+        if (typeof claims !== "object" || !claims.sub) throw Error();
+        res.locals.ownerId = claims.sub;
+      } catch {
+        res.status(401).json({ message: "Session expired. Reload the page." });
+        return;
+      }
+    }
+    next();
+  }, repositoryRoutes(http));
   api.use((_req, res) => res.status(404).json({ code: "NOT_FOUND" }));
   if (origin.endsWith(":4100")) app.use(express.static("apps/web/dist"));
   return app;

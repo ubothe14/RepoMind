@@ -21,3 +21,7 @@ Private repository permissions, Google OAuth, team roles, advanced agents, compl
 ### Phase 2 local implementation
 
 The GitHub repository was empty before the planning push. The local foundation now includes the React dashboard, Express session routes, Mongoose user storage and GitHub OAuth with JWT cookies. See README.md for setup. Live OAuth verification remains pending.
+
+### Phase 3 local implementation
+
+Public branch selection, pinned imports, file browsing and manual sync are available. The live RepoMind smoke test imported 19 supported files from 1a8a4ba and verified an unchanged sync. Mocked tests cover rate limits, tree limits, changed and deleted files, and failed publication. The first implementation uses request-bound downloads and a read-only text viewer. Durable job progress, retained historical snapshots and Monaco remain follow-up work.

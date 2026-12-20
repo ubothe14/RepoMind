@@ -1,3 +1,4 @@
+import { Explorer } from "./Explorer";
 import { createRoot } from "react-dom/client";
 import {
   QueryClient,
@@ -24,7 +25,7 @@ const client = new QueryClient();
 type Session = {
   database: boolean;
   configured: boolean;
-  user: null | { name: string };
+  user: null | { id: string; name: string };
 };
 function Stack() {
   return (
@@ -138,13 +139,13 @@ function Workspace() {
         <section className="hero">
           <Stack />
           <div className="relative max-w-md">
-            <div className="eyebrow">GETTING STARTED</div>
+            <div className="eyebrow">GITHUB IMPORT</div>
             <h2 className="text-4xl font-semibold tracking-tight my-4">
-              Welcome to RepoMind
+              Explore a repository
             </h2>
             <p className="mb-6 text-zinc-300 leading-7">
-              Set up your local workspace for code exploration. Repository
-              import is coming in Phase 3.
+              Choose a public GitHub branch to browse its source locally and
+              sync changes on demand.
             </p>
             {data?.configured && data.database && !data.user ? (
               <Button asChild>
@@ -154,14 +155,24 @@ function Workspace() {
               </Button>
             ) : (
               <Button asChild>
-                <a href="#setup">
+                <a href="#import">
                   <Settings2 size={17} />
-                  Review setup
+                  Add repository
                 </a>
               </Button>
             )}
           </div>
         </section>
+        <div id="import" className="mt-6">
+          {data?.database ? (
+            <Explorer
+              key={data.user?.id || "local"}
+              owner={data.user?.id || "local"}
+            />
+          ) : (
+            <p>Connect MongoDB to import repositories.</p>
+          )}
+        </div>
         <div
           id="setup"
           className="flex justify-between items-center mt-10 mb-4"

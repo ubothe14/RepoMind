@@ -26,3 +26,8 @@ Use a Chroma collection per embedding model revision and dimension. Include owne
 - Reuse staging IDs on retry and upsert artifacts idempotently. Mark the snapshot ready before switching the repository pointer using a compare-and-set against its previous value. Readers follow only published snapshots or pinned conversations.
 - Retain snapshots referenced by conversations and active readers. Collect unreferenced snapshots and blobs after a grace period.
 - Deletion marks the repository deleting, denies reads and blocks publication. Drain jobs and streams, delete vectors, cached embeddings, blobs, messages and related metadata, then remove the repository last. Retry interrupted cleanup. Never persist provider secrets in these records.
+## Phase 3 local storage
+
+Mongoose creates repositories and sourceblobs on first use. No migration from Phase 2 is needed. Each repository has a unique ownerId, githubId and branch combination. The owner is local for signed-out access or the verified JWT subject. The current snapshotId, commitSha, file manifest and exclusions live together in one document. Source text is stored in MongoDB under owner, GitHub repository ID and blob SHA instead of the planned disk layout.
+
+Sync writes immutable blobs first, then replaces the manifest using the previous snapshotId as a condition. A failed or interrupted request can leave cached blobs. Retry the import or sync to reuse them. Removed files disappear from the manifest but cached text remains. Automatic garbage collection and historical snapshot retention are pending. For database recovery restore both collections from the same backup. Keep the database local.

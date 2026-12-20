@@ -92,3 +92,11 @@ details[open] summary svg:last-child {
     padding-block: 12px;
   }
 }
+.folder summary {
+  padding: 8px 12px;
+  gap: 8px;
+  font-size: 14px;
+}
+.folder + .folder {
+  border: 0;
+}

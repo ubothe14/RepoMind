@@ -42,3 +42,18 @@ Before streaming return JSON such as `{"code":"MODEL_UNAVAILABLE","message":"Sta
 ## Implemented local foundation
 
 GET /api/v1/session returns database and configured booleans plus user (null or id and name). GET /api/v1/auth/github starts sign-in. GET /api/v1/auth/github/callback consumes a single-use state, exchanges the code with PKCE and sets a one-hour HttpOnly SameSite=Lax cookie over local HTTP. POST /api/v1/auth/logout requires a matching Origin and clears the cookie with 204. Secure cookies and HTTPS are required before remote deployment. The repository endpoints above remain proposed.
+
+## Phase 3 implemented routes
+
+These local contracts override the proposed job and cursor shapes above until the worker is introduced. All paths use /api/v1. POST uses same-origin JSON. Errors include a message. GitHub access limits return 429 with Retry-After.
+
+| Route | Behavior |
+| --- | --- |
+| POST /github/resolve | Send url and optional page starting at 1. Returns fullName, defaultBranch, branches and more. |
+| POST /repositories | Send url and branch. Wait for 201 with id and unchanged. Duplicate branch returns 409. |
+| GET /repositories | Array of owner-scoped summaries with _id, fullName, branch and commitSha. |
+| GET /repositories/:id | Current manifest including snapshotId, files with _id, path and sha, and excluded paths with reasons. |
+| GET /repositories/:id/files/:fileId?snapshotId=... | Read text, path and commitSha. A stale snapshot returns 409. |
+| POST /repositories/:id/sync | Send an empty object. Returns 200 with id and unchanged. Failed requests leave the published manifest intact. |
+
+The current version supports the latest snapshot only. Durable jobs, historical access and deletion are pending.
