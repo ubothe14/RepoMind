@@ -2,11 +2,11 @@
 
 **Explore a public GitHub repository, trace a request through its source, and ask questions with clickable evidence.**
 
-**[▶ RepoMind video demo · 1 min 21 sec](https://raw.githubusercontent.com/ubothe14/RepoMind/main/docs/demo/repomind.mp4)** · [Subtitles](docs/demo/repomind.srt) · MP4, 1080p, 24.5 MB
+**[▶ Watch the demo on Google Drive · 1 min 21 sec](https://drive.google.com/file/d/1ERBmN-PBFU3zdfAcfNbRX55kgqgRplb7/view?usp=sharing)** · [Subtitles](docs/demo/repomind.srt) · 1080p
 
 [Quick start](#quick-start) · [Demo walkthrough](#demo-walkthrough) · [Architecture](#architecture) · [Tests](#tests) · [AI development experience](#ai-development-experience)
 
-[![Open the RepoMind video demo](docs/images/home.png)](https://raw.githubusercontent.com/ubothe14/RepoMind/main/docs/demo/repomind.mp4)
+[![Open the RepoMind video demo](docs/images/home.png)](https://drive.google.com/file/d/1ERBmN-PBFU3zdfAcfNbRX55kgqgRplb7/view?usp=sharing)
 
 ## Why RepoMind?
 
