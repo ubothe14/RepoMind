@@ -129,4 +129,19 @@ The first test run downloads a separate MongoDB binary for disposable databases.
 
 Codex helped implement session revocation, separate sync and deletion feedback, and add regression tests. Verification used temporary MongoDB databases, HTTP assertions and browser journeys.
 
-The [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) is installed. **Three Code0 reviews remain unverified** — branch import, logout and sync feedback. The [development log](docs/CODE0.md) lists the review questions and the independent checks already run.
+## Code0 review
+
+[CodeZero (Code0)](https://marketplace.visualstudio.com/items?itemName=frigga.code0) is Frigga’s VS Code extension. The [review guide](docs/CODE0.md) pairs four questions for Code0 with RepoMind’s source and runnable tests. The results below come from independent tests. No Code0 findings have been recorded yet.
+
+| Engineering question | Where to look | Verified outcome |
+| --- | --- | --- |
+| What happens if a file download fails during sync? | [Sync handler](apps/api/src/repositories.ts) · [Repository tests](tests/repositories.test.ts) | Sync returned `502`. The snapshot ID stayed the same and the previous file still opened. After a successful retry, the stale file request returned `409`. |
+| Can a saved citation still open after the branch changes? | [Chat API](apps/api/src/chat.ts) · [Citation tests](tests/chat.test.ts) | The original owner retrieved the exact cited text after the snapshot changed. A different owner received `404` for the same link. |
+| Can a saved session cookie still open the workspace after logout? | [Sessions](apps/api/src/security.ts) · [API tests](tests/api.test.ts) | Logout returned `204`. Reusing the original cookie to list repositories returned `401`. |
+| Does removing a repository affect another owner’s copy? | [Removal handler](apps/api/src/repositories.ts) · [Cleanup tests](tests/release.test.ts) | A wrong confirmation returned `409`. Correct confirmation returned `204` and removed both local branches and the saved chat. The other owner’s branch remained. |
+
+**Run the review checks** from the project root after `npm ci`. All nine tests passed across these four files.
+
+~~~sh
+npm test -- tests/repositories.test.ts tests/chat.test.ts tests/api.test.ts tests/release.test.ts
+~~~
