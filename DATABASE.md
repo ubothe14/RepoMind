@@ -53,3 +53,7 @@ After a branch moves, citations resolve through retained owner and GitHub reposi
 ## Phase 7 architecture
 
 No schema migration or new collection is needed. Routes, dependency links and diagram layouts are derived from the selected snapshot. Syncing a new revision replaces the architecture view and keeps evidence links pinned to the commit used for analysis.
+
+## Phase 8 studio
+
+No migration. Drafts are held in component memory by snapshot and format, including the selected path or PR number when applicable. Edits are discarded when the component unmounts. Model outputs and contact submissions are not stored in MongoDB. GitHub receives the contact text when the user continues to the external issue editor.

@@ -35,7 +35,17 @@ export function createApp(
   const pending = new Map<string, { verifier: string; expires: number }>();
   app.disable("x-powered-by");
   app.use((req, res, next) => {
-    res.set("Referrer-Policy", "no-referrer");
+    res.set({
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "X-Frame-Options": "DENY",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    });
+    if (!origin.endsWith(":5173"))
+      res.set(
+        "Content-Security-Policy",
+        "default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; font-src 'self' data:",
+      );
     if (
       req.headers.host !== new URL(origin).host ||
       (req.headers.origin && req.headers.origin !== origin) ||
@@ -166,6 +176,6 @@ export function createApp(
     next();
   }, repositoryRoutes(http));
   api.use((_req, res) => res.status(404).json({ code: "NOT_FOUND" }));
-  if (origin.endsWith(":4100")) app.use(express.static("apps/web/dist"));
+  if (!origin.endsWith(":5173")) app.use(express.static("apps/web/dist"));
   return app;
 }

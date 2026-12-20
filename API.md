@@ -102,3 +102,9 @@ Reusing an identical completed request replays delta and done. Interrupted reque
 ## Phase 7 architecture
 
 GET /api/v1/repositories/:id/analysis?snapshotId=... also returns routes. Each route has method, pattern, path, startLine, endLine and steps. A step includes name, kind, path, inclusive startLine and endLine, and parent. Parent is a zero-based step index or -1 for the route. Step kinds are handler, inline, expression and call. Resolved handlers point at definitions and unresolved calls retain their call sites. Interpret links as static inferences. The dependency graph consumes the existing edges field.
+
+## Phase 8 studio
+
+POST /api/v1/repositories/:id/drafts requires the current snapshotId and a kind of readme, api, onboarding, review, commit or pr. For review, value is a path in the saved manifest. For pr, value is a positive integer. The server selects the owner and repository. The commit is the saved revision. A PR uses its own current head and the API rejects a detected head or base change during the fetch.
+
+Success returns markdown, revision, partial and references containing label and url. Treat the text as untrusted Markdown. Input errors return 400, missing resources 404, stale snapshots and concurrent generation 409, missing evidence 422, GitHub rate limits 429 and model failures 503. Generation is request-bound with one concurrent draft per owner per API process.

@@ -53,3 +53,9 @@ The API retrieves using the question and a short portion of the preceding questi
 Tree-sitter collects route and function information before each syntax tree is freed. After all files are visited, the collector resolves direct identifier calls against top-level functions and named imports. It bounds expansion to three nested levels, twelve calls per body and 32 steps per route, with a visited set for recursion. Nested callbacks may appear even when conditional.
 
 React Flow and Dagre lay out a bounded graph on the client. Mermaid loads on demand from a local asset. Generated IDs and encoded labels separate imported text from diagram syntax. The preview uses strict mode and displays the SVG as an image. Filters and positions remain local to the view. Diagram generation never runs repository code.
+
+## Phase 8 website and studio
+
+The React shell keeps the active workspace mounted during hash navigation. Express selects owner-scoped source, Tree-sitter route evidence or GitHub change metadata for local inference. Only the server constructs the evidence list. The studio displays Markdown in a plain textarea and does not execute it. The evidence list provides provenance, while model-written claims and citation numbers require human review.
+
+Built assets use same-origin requests with loopback binding, host and origin validation, a content security policy and frame restrictions. Public multi-user delivery still requires the deployment work described in README.md.

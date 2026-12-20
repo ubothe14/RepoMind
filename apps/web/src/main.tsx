@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { Hero } from "./Hero";
 import { Explorer } from "./Explorer";
 import { createRoot } from "react-dom/client";
 import {
@@ -9,68 +11,187 @@ import {
   Layers,
   Database,
   Server,
-  ArrowRight,
-  Settings2,
   Check,
   ChevronDown,
   KeyRound,
-  Monitor,
   RefreshCw,
+  ArrowUpRight,
   BookOpen,
+  MessagesSquare,
+  Workflow,
+  FilePenLine,
+  ArrowRight,
+  GitBranch,
+  CodeXml,
+  Boxes,
+  Terminal,
+  ShieldCheck,
+  Menu,
+  X,
 } from "lucide-react";
 import { Button } from "./components/ui/button";
 import "./style.css";
-
 const client = new QueryClient();
+const github = "https://github.com/ubothe14/RepoMind";
+const pages = {
+  home: "Home",
+  workspace: "Workspace",
+  guide: "Documentation",
+  contact: "Contact us",
+  privacy: "Privacy",
+};
+type Page = keyof typeof pages;
 type Session = {
   database: boolean;
   configured: boolean;
   user: null | { id: string; name: string };
 };
-function Stack() {
+function Brand() {
   return (
-    <svg className="art" viewBox="0 0 400 310" aria-hidden="true">
-      <defs>
-        <pattern id="grid" width="64" height="32" patternUnits="userSpaceOnUse">
-          <path
-            d="M0 16 32 0 64 16 32 32Z"
-            stroke="#9980ff"
-            strokeOpacity=".2"
-            fill="none"
-          />
-        </pattern>
-        <linearGradient id="face" x2="1" y2="1">
-          <stop stopColor="#a387ff" />
-          <stop offset="1" stopColor="#5121da" />
-        </linearGradient>
-      </defs>
-      <rect width="400" height="310" fill="url(#grid)" />
-      {[86, 43, 0].map((dy, i) => (
-        <g key={dy} transform={"translate(0 " + dy + ")"}>
-          <path
-            d="M80 106v12l120 62 120-62v-12"
-            fill="#5020be"
-            stroke="#a790ff"
-          />
-          <path
-            d="M80 106 200 44 320 106 200 168Z"
-            fill={i === 2 ? "url(#face)" : "#28185b"}
-            stroke="#b59aff"
-            strokeWidth="2"
-          />
-        </g>
-      ))}
-      <path
-        d="m177 90-33 16 33 16m46-32 33 16-33 16m-11-41-24 50"
-        fill="none"
-        stroke="white"
-        strokeWidth="7"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <a href="#home" className="brand">
+      <span>
+        <Layers size={22} />
+      </span>
+      RepoMind
+    </a>
   );
 }
-function Workspace() {
+function Contact() {
+  const [subject, title] = useState("");
+  const [body, write] = useState("");
+  return (
+    <div className="reading">
+      <div className="eyebrow">SUPPORT</div>
+      <h1>Contact us</h1>
+      <p>
+        Report a bug, suggest a feature or ask a question. Your draft stays here
+        until you open GitHub.
+      </p>
+      <form
+        className="paper"
+        onSubmit={(e) => {
+          e.preventDefault();
+          window.open(
+            github +
+              "/issues/new?" +
+              new URLSearchParams({ title: subject, body }),
+            "_blank",
+            "noopener,noreferrer",
+          );
+        }}
+      >
+        <label>
+          Subject
+          <input
+            required
+            maxLength={100}
+            value={subject}
+            onChange={(e) => title(e.target.value)}
+            placeholder="What can we help with?"
+          />
+        </label>
+        <label>
+          Message
+          <textarea
+            required
+            maxLength={1200}
+            rows={6}
+            value={body}
+            onChange={(e) => write(e.target.value)}
+            placeholder="Describe the issue and what you expected."
+          />
+        </label>
+        <p>
+          GitHub issues are public. Leave out secrets, personal details and
+          proprietary code. Review your draft on GitHub before submitting.
+        </p>
+        <Button disabled={!subject.trim() || !body.trim()}>
+          Continue to GitHub <ArrowUpRight size={16} />
+        </Button>
+      </form>
+    </div>
+  );
+}
+const guides = [
+  [
+    "Connect a repository",
+    "Paste a public GitHub URL in the workspace. Select Find branches, pick a branch and import it. Use Sync for new commits.",
+  ],
+  [
+    "Understand the code",
+    "Select Architecture to follow imports and inferred HTTP calls. Open Code analysis to inspect languages, packages and symbols. Select a file in the explorer to read it.",
+  ],
+  [
+    "Ask a question",
+    "Start Ollama and ChromaDB, then build the semantic index. Open chat and ask about a function. Select a citation to see the highlighted source at its original commit.",
+  ],
+  [
+    "Write and review",
+    "Open studio and choose a draft. Select a file for review or enter a pull request number. Check the linked evidence, edit the Markdown and download it before leaving.",
+  ],
+];
+function Reading({ privacy }: { privacy: boolean }) {
+  return (
+    <div className="reading">
+      <div className="eyebrow">
+        {privacy ? "DATA & STORAGE" : "QUICK START"}
+      </div>
+      <h1>{privacy ? "Privacy" : "Documentation"}</h1>
+      {(privacy
+        ? [
+            [
+              "On this computer",
+              "MongoDB stores repository snapshots and conversations. ChromaDB stores vectors. The signed-out workspace is shared on this installation. Use a trusted device.",
+            ],
+            [
+              "External requests",
+              "Imports and change summaries fetch public GitHub data. Optional sign-in contacts GitHub. Ollama processes prompts locally. Opening an issue draft transfers its contents to GitHub.",
+            ],
+            [
+              "Retention",
+              "Source and conversation history remain on disk after removing an index. Drafts live in the current tab. Download your work before changing branches.",
+            ],
+          ]
+        : guides
+      ).map(([heading, copy], i) => (
+        <article className="paper" key={heading}>
+          <small>0{i + 1}</small>
+          <h2>{heading}</h2>
+          <p>{copy}</p>
+        </article>
+      ))}
+      <Button asChild>
+        <a href="#workspace">
+          Go to workspace <ArrowRight size={16} />
+        </a>
+      </Button>{" "}
+      <a className="ml-3 text-violet-300" href={github + "#readme"}>
+        Setup guide ↗
+      </a>
+    </div>
+  );
+}
+function Site() {
+  const [hash, setHash] = useState(location.hash.slice(1));
+  const [menu, show] = useState(false);
+  const page: Page = Object.hasOwn(pages, hash) ? (hash as Page) : "home";
+  useEffect(() => {
+    const update = () => {
+      show(false);
+      if (location.hash === "#main") {
+        document.querySelector("main")?.focus();
+        return;
+      }
+      setHash(location.hash.slice(1));
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, []);
+  useEffect(() => {
+    document.title = pages[page] + " · RepoMind";
+  }, [page]);
+
   const { data, error, refetch, isFetching } = useQuery<Session>({
     queryKey: ["session"],
     queryFn: async () => {
@@ -103,129 +224,149 @@ function Workspace() {
   ];
   return (
     <>
+      <a href="#main" className="skip">
+        Skip to content
+      </a>
       <header>
         <nav>
-          <strong className="flex items-center gap-2 text-xl tracking-tight">
-            <Layers className="text-violet-400" size={27} />
-            RepoMind
-          </strong>
-          <span className="ml-auto flex gap-2 items-center text-sm text-zinc-400">
-            <Monitor size={16} />
-            {data?.user?.name || "Local workspace"}
-          </span>
-          {data?.user && (
-            <Button
-              variant="outline"
-              onClick={async () => {
-                await fetch("/api/v1/auth/logout", { method: "POST" });
-                await refetch();
-              }}
-            >
-              Sign out
-            </Button>
-          )}
-        </nav>
-      </header>
-      <main>
-        <h1 className="text-3xl font-semibold tracking-tight mb-6">
-          Workspace
-        </h1>
-        {location.search.includes("auth=failed") && (
-          <p role="alert">
-            GitHub sign-in failed. Check your credentials and database
-            connection.
-          </p>
-        )}
-        <section className="hero">
-          <Stack />
-          <div className="relative max-w-md">
-            <div className="eyebrow">GITHUB IMPORT</div>
-            <h2 className="text-4xl font-semibold tracking-tight my-4">
-              Explore a repository
-            </h2>
-            <p className="mb-6 text-zinc-300 leading-7">
-              Choose a public GitHub branch to browse its source locally and
-              sync changes on demand.
-            </p>
-            {data?.configured && data.database && !data.user ? (
+          <Brand />
+          <div className={"links " + (menu ? "visible" : "")}>
+            {(["home", "workspace", "guide", "contact"] as Page[]).map((k) => (
+              <a
+                key={k}
+                href={"#" + k}
+                onClick={() => show(false)}
+                aria-current={page === k ? "page" : undefined}
+              >
+                {pages[k]}
+              </a>
+            ))}
+          </div>
+          <div className="actions">
+            {data?.user ? (
+              <Button
+                variant="outline"
+                onClick={async () => {
+                  await fetch("/api/v1/auth/logout", { method: "POST" });
+                  client.clear();
+                  await refetch();
+                }}
+              >
+                Sign out
+              </Button>
+            ) : data?.configured && data.database ? (
               <Button asChild>
-                <a href="/api/v1/auth/github">
-                  Sign in with GitHub <ArrowRight size={17} />
-                </a>
+                <a href="/api/v1/auth/github">Sign in with GitHub</a>
               </Button>
             ) : (
-              <Button asChild>
-                <a href="#import">
-                  <Settings2 size={17} />
-                  Add repository
-                </a>
-              </Button>
+              <a className="git" href={github} target="_blank" rel="noreferrer">
+                GitHub <ArrowUpRight size={16} />
+              </a>
             )}
+            <button
+              className="hamburger"
+              aria-label="Navigation menu"
+              aria-expanded={menu}
+              onClick={() => show(!menu)}
+            >
+              {menu ? <X /> : <Menu />}
+            </button>
           </div>
-        </section>
-        <div id="import" className="mt-6">
+        </nav>
+      </header>
+      <main id="main" tabIndex={-1}>
+        <div hidden={page !== "workspace" && page !== "home"}>
+          {location.search.includes("auth=failed") && (
+            <p role="alert">
+              GitHub sign-in failed. Check the local OAuth settings.
+            </p>
+          )}
           {data?.database ? (
             <Explorer
+              home={page !== "workspace"}
               key={data.user?.id || "local"}
               owner={data.user?.id || "local"}
             />
           ) : (
-            <p>Connect MongoDB to import repositories.</p>
+            <div className="launch">
+              <Hero />
+              <p role="status">
+                {data
+                  ? "Start MongoDB to import repositories."
+                  : error
+                    ? "Start the local API to connect."
+                    : "Connecting to the workspace…"}
+              </p>
+            </div>
           )}
+          <div className="statusHead">
+            <h2>Service status</h2>
+            <Button variant="outline" onClick={() => refetch()}>
+              <RefreshCw
+                size={14}
+                className={isFetching ? "animate-spin" : ""}
+              />
+              Refresh
+            </Button>
+          </div>
+          <section className="services">
+            {rows.map(({ icon: Icon, title, ok, info }) => (
+              <details key={title}>
+                <summary>
+                  <Icon size={18} />
+                  {title}
+                  <span className={ok ? "online" : ""}>
+                    {ok
+                      ? title === "GitHub OAuth"
+                        ? "Configured"
+                        : "Connected"
+                      : !data
+                        ? error
+                          ? "Unavailable"
+                          : "Checking…"
+                        : title === "GitHub OAuth"
+                          ? "Optional"
+                          : "Offline"}
+                  </span>
+                  <ChevronDown size={14} />
+                </summary>
+                <p>{info}</p>
+              </details>
+            ))}
+          </section>
         </div>
-        <div
-          id="setup"
-          className="flex justify-between items-center mt-10 mb-4"
-        >
-          <h2 className="font-semibold text-xl">Service status</h2>
-          <Button variant="outline" onClick={() => refetch()}>
-            <RefreshCw size={14} className={isFetching ? "animate-spin" : ""} />
-            Refresh
-          </Button>
-        </div>
-        <section>
-          {rows.map(({ icon: Icon, title, ok, info }) => (
-            <details key={title}>
-              <summary>
-                <Icon size={19} className="text-violet-300" />
-                {title}
-                <span
-                  className={
-                    "ml-auto text-xs flex items-center gap-1 " +
-                    (ok ? "text-emerald-300" : "text-zinc-400")
-                  }
-                >
-                  {ok ? (
-                    <>
-                      <Check size={15} />
-                      {title === "GitHub OAuth" ? "Configured" : "Connected"}
-                    </>
-                  ) : !data ? (
-                    error ? (
-                      "Unavailable"
-                    ) : (
-                      "Checking…"
-                    )
-                  ) : (
-                    "Setup needed"
-                  )}
-                </span>
-                <ChevronDown size={16} />
-              </summary>
-              <p className="px-6 pb-5 text-sm text-zinc-400">{info}</p>
-            </details>
-          ))}
-        </section>
-        <footer className="flex gap-2 items-center mt-6 text-sm text-zinc-400">
-          <BookOpen size={16} />
-          See README.md for the full setup guide.
-        </footer>
+        {page === "contact" ? (
+          <Contact />
+        ) : page !== "workspace" && page !== "home" ? (
+          <Reading privacy={page === "privacy"} />
+        ) : null}
       </main>
+      <footer>
+        <div>
+          <Brand />
+          <p>Local code intelligence for developers.</p>
+        </div>
+        <div>
+          <strong>Product</strong>
+          <a href="#workspace">Workspace</a>
+          <a href="#guide">Documentation</a>
+        </div>
+        <div>
+          <strong>Support</strong>
+          <a href="#contact">Contact us</a>
+          <a href="#privacy">Privacy</a>
+        </div>
+        <div>
+          <strong>Community</strong>
+          <a href={github}>GitHub ↗</a>
+          <a href={github + "/issues"}>Issues ↗</a>
+        </div>
+      </footer>
     </>
   );
 }
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={client}>
-    <Workspace />
+    <Site />
   </QueryClientProvider>,
 );

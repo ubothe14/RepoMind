@@ -1,3 +1,4 @@
+import { draft, formats } from "./drafts";
 import { chatRouter } from "./chat";
 import { buildIndex, local, retrieve, RetrievalError } from "./rag";
 import { analyze } from "./analysis";
@@ -207,6 +208,47 @@ export function repositoryRoutes(http = fetch) {
       async (key) => (await Blob.findById(key).lean())?.text,
     ),
   );
+  const generators = new Set<string>();
+  router.post("/repositories/:id/drafts", async (req, res) => {
+    const repo = await find(req.params.id, res);
+    const { snapshotId, kind, value } = req.body ?? {};
+    if (
+      !repo.snapshotId ||
+      snapshotId !== repo.snapshotId ||
+      !repo.fullName ||
+      !repo.commitSha ||
+      !repo.githubId
+    )
+      throw new Problem(409, "Snapshot changed. Refresh the workspace.");
+    requireInput(
+      typeof kind === "string" && Object.hasOwn(formats, kind),
+      "Choose a document type.",
+    );
+    const owner = String(repo.ownerId);
+    if (generators.has(owner))
+      throw new Problem(
+        409,
+        "Another draft is being generated. Retry shortly.",
+      );
+    generators.add(owner);
+    try {
+      const result = await draft(
+        gh,
+        {
+          fullName: repo.fullName,
+          githubId: repo.githubId,
+          commitSha: repo.commitSha,
+        },
+        kind === "pr" || kind === "commit" ? [] : await sources(repo),
+        kind as keyof typeof formats,
+        value,
+        http,
+      );
+      res.json(result);
+    } finally {
+      generators.delete(owner);
+    }
+  });
   const indexing = new Set<string>();
   router.post("/repositories/:id/index", async (req, res) => {
     const repo = await find(req.params.id, res);
@@ -459,6 +501,15 @@ export function repositoryRoutes(http = fetch) {
     }
     if (status === 400 || status === 413) {
       res.status(status).json({ message: "Invalid request body." });
+      return;
+    }
+    if (status === 404 && _req.path.endsWith("/drafts")) {
+      res
+        .status(404)
+        .json({
+          message:
+            "GitHub could not find that change. Check the pull request number or commit.",
+        });
       return;
     }
     if ([404, 409, 422].includes(status)) {

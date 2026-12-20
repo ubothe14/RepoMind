@@ -9,7 +9,7 @@ The supplied tracker marked Phase 2 complete at 10%. The initial workspace conta
 - [x] **5. Retrieval** — Index chunks with Ollama and Chroma. Verify incremental reuse, deletion, isolation and recovery after failed publication.
 - [x] **6. Assistant** — Stream repository answers, persist history and open verified Monaco ranges. Pass the question suite in the PRD and demonstrate abstention.
 - [x] **7. Architecture** — Explore dependency edges with React Flow and export Mermaid diagrams. Distinguish inferred request flows from observed execution.
-- [ ] **8. Documentation and review** — Generate grounded README, API and onboarding drafts. Add maintainability suggestions and commit and pull request summaries with evidence.
+- [x] **8. Documentation and review** — Generate grounded README, API and onboarding drafts. Add maintainability suggestions and commit and pull request summaries with evidence.
 - [ ] **9. Quality and privacy** — Run regression, isolation, cleanup, performance and failure recovery suites. Record results and unresolved risks.
 - [ ] **10. Delivery** — Verify a clean Docker setup, GitHub Actions checks, backup and restore instructions and local deployment documentation. Evaluate optional free hosting separately.
 
@@ -41,3 +41,7 @@ The local Qwen2.5 Coder 3B evaluation returned the expected helper and source fo
 ### Phase 7 local implementation
 
 React Flow and Mermaid share a filtered graph. The local API source check found 16 literal HTTP route registrations and resolved the search handler to retrieve in rag.ts. Twelve logic and API tests passed. All six Edge browser cases passed serially, including the graph, diagram export and source links. If parallel browser runs time out, use npm run e2e -- --workers=1. Request paths remain inferred.
+
+### Phase 8 local implementation
+
+Six Markdown draft types were exercised with local Ollama, including the published Phase 7 commit and a public GitHub PR. Fifteen logic and API tests and eight browser tests passed. The local production build generated a README in Edge and flagged the output limit. Mobile navigation, contact drafting, Markdown editing and export were tested. Public deployment and independent review of generated content remain outstanding.

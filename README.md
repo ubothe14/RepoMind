@@ -88,3 +88,27 @@ Select a saved branch and click **Architecture** beside Code analysis. This uses
 - **Mermaid preview** renders the visible graph locally. **Export .mmd** downloads its Mermaid source with the active filters. Manual node positions are specific to React Flow.
 
 The dependency overview shows up to 40 nodes and 80 distinct connections. Repeated imports share the first reference. Choose a focus file for a narrower view. Request flows support literal Express-style registrations on app, router, api, server and routes. Prefix mounting, runtime branches, callback order, dynamic dispatch and aliases beyond named ES imports may be missing or ambiguous. These diagrams cannot establish which code actually ran.
+
+## Documentation and review studio
+
+Open Workspace, select a public branch, then choose **Open studio**. A semantic index is optional. The studio uses the same local qwen2.5-coder:3b model as chat.
+
+- README and onboarding use a sample of package metadata, entry points, existing documentation and other files.
+- API reference uses detected literal HTTP routes. Check mounted prefixes and schemas manually.
+- Code review takes a single selected file. Treat recommendations as suggestions and verify them with tests.
+- Commit summary reads the saved revision from GitHub. Pull request summary uses the current public PR number for the saved repository. The PR can differ from the selected branch. Its head revision appears in the draft.
+
+Edit or copy the Markdown and download before changing snapshot, signing out, closing or reloading the page. Output is transient. The app never commits the draft or comments on the PR. Input is bounded to 10,500 source characters and 2,100 per excerpt. Generation stops at 1,150 model tokens. Partial results can end mid-section. Inspect the appended evidence links and check all claims, commands and Markdown before publication.
+
+The local smoke command npx tsx tests/drafts-live.ts uses Ollama, synthetic documentation fixtures and read-only requests to the published RepoMind commit and octocat/Hello-World PR 12030. It checks that output and references exist, not prose quality.
+
+## Site and release scope
+
+Hash navigation supports Home, Workspace, Documentation, Contact us and Privacy. Contact opens a prefilled public GitHub issue for review. No email is sent and the user must submit the issue on GitHub. Avoid sensitive details even in a draft.
+
+Run npm run build and npm start for the local built site. The default loopback port is 4100. To run beside the dev server use the following PowerShell commands and update any OAuth callback URL to the same port.
+
+    $env:REPOMIND_PORT = '4173'
+    npm start
+
+This installation is single-user. Do not expose it to the public internet. Before hosting, enforce authentication for every workspace operation, replace loopback HTTP with HTTPS and Secure cookies, validate OAuth live, add durable job limits and request quotas, and verify tenant isolation, recovery and deletion. Keep MongoDB, Ollama and Chroma private. The client build includes large optional Monaco and Mermaid assets.

@@ -1,3 +1,5 @@
+import { Hero, Features } from "./Hero";
+import { Studio } from "./Studio";
 import { ChatPanel } from "./ChatPanel";
 import { SearchPanel } from "./SearchPanel";
 import { AnalysisPanel } from "./AnalysisPanel";
@@ -198,7 +200,7 @@ function Viewer({ repo, owner }: { repo: Detail; owner: string }) {
     </>
   );
 }
-export function Explorer({ owner }: { owner: string }) {
+export function Explorer({ owner, home }: { owner: string; home: boolean }) {
   const [url, setUrl] = useState("");
   const [info, setInfo] = useState<Branches>();
   const [page, setPage] = useState(1);
@@ -252,6 +254,7 @@ export function Explorer({ owner }: { owner: string }) {
         await list.refetch();
         if (id === result.id) await detail.refetch();
         choose(result.id);
+        if (!sync) location.hash = "workspace";
         if (!sync) {
           setInfo(undefined);
           setUrl("");
@@ -268,117 +271,147 @@ export function Explorer({ owner }: { owner: string }) {
   }
   return (
     <>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void (info ? save(false) : resolve());
-        }}
-      >
-        <fieldset
-          disabled={!!busy}
-          className="flex flex-wrap gap-2 disabled:opacity-70"
+      <div className={id && !home ? "launch compact" : "launch"}>
+        <Hero />
+        {home && id && (
+          <a className="jump" href="#workspace">
+            Resume workspace →
+          </a>
+        )}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void (info ? save(false) : resolve());
+          }}
         >
-          <input
-            required
-            type="url"
-            aria-label="GitHub repository URL"
-            placeholder="https://github.com/owner/repository"
-            value={url}
-            onChange={(e) => {
-              setUrl(e.target.value);
-              setInfo(undefined);
-              setMessage("");
-            }}
-            className={field + " flex-auto w-64"}
-          />
-          {!info ? (
-            <Button>Find branches</Button>
-          ) : (
-            <>
-              <div className="w-full break-all text-sm">{info.fullName}</div>
-              <select
-                aria-label="Branch"
-                className={field}
-                value={branch}
-                onChange={(e) => setBranch(e.target.value)}
-              >
-                {info.branches.map((b) => (
-                  <option key={b}>{b}</option>
-                ))}
-              </select>
-              {info.more && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => resolve(page + 1)}
-                >
-                  More branches
-                </Button>
-              )}
-              <Button>Import branch</Button>
-            </>
-          )}
-        </fieldset>
-      </form>
-      <p role="status" className="my-3 text-violet-200 text-sm">
-        {busy || message || list.error?.message || detail.error?.message}
-      </p>
-      {id && (
-        <section className="mt-6">
-          <div className="flex gap-3 items-center flex-wrap p-4 border-b border-white/10">
-            <GitBranch size={18} />
-            <select
-              aria-label="Saved repository"
-              className={field + " flex-1"}
-              value={id}
-              disabled={!!busy}
+          <fieldset
+            disabled={!!busy}
+            className="flex flex-wrap gap-2 disabled:opacity-70"
+          >
+            <input
+              required
+              type="url"
+              aria-label="GitHub repository URL"
+              placeholder="https://github.com/owner/repository"
+              value={url}
               onChange={(e) => {
-                choose(e.target.value);
+                setUrl(e.target.value);
+                setInfo(undefined);
                 setMessage("");
               }}
-            >
-              {list.data?.map((r) => (
-                <option key={r._id} value={r._id}>
-                  {r.fullName} · {r.branch}
-                </option>
-              ))}
-            </select>
-            <Button
-              variant="outline"
-              disabled={!!busy}
-              onClick={() => save(true)}
-            >
-              <RefreshCw size={15} />
-              Sync
-            </Button>
+              className={field + " flex-auto w-64"}
+            />
+            {!info ? (
+              <Button>Find branches</Button>
+            ) : (
+              <>
+                <div className="w-full break-all text-sm">{info.fullName}</div>
+                <select
+                  aria-label="Branch"
+                  className={field}
+                  value={branch}
+                  onChange={(e) => setBranch(e.target.value)}
+                >
+                  {info.branches.map((b) => (
+                    <option key={b}>{b}</option>
+                  ))}
+                </select>
+                {info.more && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => resolve(page + 1)}
+                  >
+                    More branches
+                  </Button>
+                )}
+                <Button>Import branch</Button>
+              </>
+            )}
+          </fieldset>
+        </form>
+        <p role="status" className="my-3 text-violet-200 text-sm">
+          {busy || message || list.error?.message || detail.error?.message}
+        </p>
+      </div>
+      {(home || !id) && !list.isLoading && <Features />}
+      {id && (
+        <>
+          <div className="workHeading">
+            <div>
+              <div className="eyebrow">WORKSPACE</div>
+              <h2>
+                {detail.data?.fullName.split("/").pop() ||
+                  "Opening repository…"}
+              </h2>
+            </div>
+            <span>
+              {detail.data?.files.length} files ·{" "}
+              {detail.data?.commitSha.slice(0, 8)}
+            </span>
           </div>
-          {detail.data && (
-            <>
-              <ChatPanel
-                key={"chat-" + owner + detail.data.snapshotId}
-                owner={owner}
-                repo={detail.data}
-              />
-              <SearchPanel
+          <section className="work">
+            <div className="flex gap-3 items-center flex-wrap p-4 border-b border-white/10">
+              <GitBranch size={18} />
+              <select
+                aria-label="Saved repository"
+                className={field + " flex-1"}
+                value={id}
+                disabled={!!busy}
+                onChange={(e) => {
+                  choose(e.target.value);
+                  setMessage("");
+                }}
+              >
+                {list.data?.map((r) => (
+                  <option key={r._id} value={r._id}>
+                    {r.fullName} · {r.branch}
+                  </option>
+                ))}
+              </select>
+              <Button
+                variant="outline"
+                disabled={!!busy}
+                onClick={() => save(true)}
+              >
+                <RefreshCw size={15} />
+                Sync
+              </Button>
+            </div>
+            {detail.data && (
+              <>
+                <div className="tools">
+                  <ChatPanel
+                    key={"chat-" + owner + detail.data.snapshotId}
+                    owner={owner}
+                    repo={detail.data}
+                  />
+                  <SearchPanel
+                    key={detail.data.snapshotId}
+                    repo={detail.data}
+                    refresh={detail.refetch}
+                  />
+                  <Studio
+                    key={"studio-" + detail.data.snapshotId}
+                    repo={detail.data}
+                  />
+                  <AnalysisPanel
+                    owner={owner}
+                    key={"analysis-" + detail.data.snapshotId}
+                    repo={detail.data}
+                  />
+                </div>
+              </>
+            )}
+            {detail.data && (
+              <Viewer
                 key={detail.data.snapshotId}
                 repo={detail.data}
-                refresh={detail.refetch}
-              />
-              <AnalysisPanel
                 owner={owner}
-                key={"analysis-" + detail.data.snapshotId}
-                repo={detail.data}
               />
-            </>
-          )}
-          {detail.data && (
-            <Viewer
-              key={detail.data.snapshotId}
-              repo={detail.data}
-              owner={owner}
-            />
-          )}
-        </section>
+            )}
+          </section>
+        </>
       )}
     </>
   );
