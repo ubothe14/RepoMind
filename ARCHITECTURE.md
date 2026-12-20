@@ -47,3 +47,9 @@ Phase 5 uses direct loopback REST adapters in apps/api/src/rag.ts. Tree-sitter d
 ## Phase 6 local assistant
 
 The API retrieves using the question and a short portion of the preceding question. Up to three previously completed turns and the current source excerpts are passed as untrusted context to local Ollama with no tools. The server translates streamed JSON into SSE. Unknown source labels, missing labels and explicit lack of evidence produce an abstention. Only labels resolved against retrieved chunks can open saved source. This validates provenance, not factual entailment. Monaco loads on first citation and uses local assets.
+
+## Phase 7 visualization
+
+Tree-sitter collects route and function information before each syntax tree is freed. After all files are visited, the collector resolves direct identifier calls against top-level functions and named imports. It bounds expansion to three nested levels, twelve calls per body and 32 steps per route, with a visited set for recursion. Nested callbacks may appear even when conditional.
+
+React Flow and Dagre lay out a bounded graph on the client. Mermaid loads on demand from a local asset. Generated IDs and encoded labels separate imported text from diagram syntax. The preview uses strict mode and displays the SVG as an image. Filters and positions remain local to the view. Diagram generation never runs repository code.

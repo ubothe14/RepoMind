@@ -1,3 +1,4 @@
+import { FlowCollector } from "./flows";
 import { Parser, Language, type Node } from "web-tree-sitter";
 import { createRequire } from "node:module";
 import { posix } from "node:path";
@@ -88,6 +89,7 @@ function dependency(path: string, name: string, paths: Set<string>) {
 }
 
 export async function analyze(files: { path: string; text: string }[]) {
+  const flows = new FlowCollector();
   const paths = new Set(files.map((f) => f.path));
   const languages: Record<string, number> = {};
   const symbols: Fact[] = [],
@@ -160,6 +162,11 @@ export async function analyze(files: { path: string; text: string }[]) {
           }
           continue;
         }
+        flows.collect(
+          path,
+          root,
+          (source) => dependency(path, source, paths).target,
+        );
         const kinds = [
           "function_declaration",
           "generator_function_declaration",
@@ -219,6 +226,13 @@ export async function analyze(files: { path: string; text: string }[]) {
     }
     await new Promise<void>((done) => setImmediate(done));
   }
-  return { languages, statuses, symbols, technologies, edges };
+  return {
+    languages,
+    statuses,
+    symbols,
+    technologies,
+    edges,
+    routes: flows.finish(),
+  };
 }
 export type Analysis = Awaited<ReturnType<typeof analyze>>;

@@ -49,3 +49,7 @@ If the collection is lost, rebuild from source. A crash, ambiguous MongoDB write
 Mongoose creates chatturns with one document per question and response. No migration is required. A unique index covers ownerId, repoId, conversationId and requestId. Conversations are grouped from turns by ID. Each turn includes the snapshot, repository name, commit SHA, status, timestamps and citations containing a label, file path, blob SHA and inclusive line range.
 
 After a branch moves, citations resolve through retained owner and GitHub repository scoped blobs. Do not reclaim blobs referenced by saved turns. Restore chatturns, repositories and sourceblobs together. Removing a vector index leaves history untouched. Turns left streaming after process failure appear interrupted when there is no matching active stream. In-flight tracking assumes one API process.
+
+## Phase 7 architecture
+
+No schema migration or new collection is needed. Routes, dependency links and diagram layouts are derived from the selected snapshot. Syncing a new revision replaces the architecture view and keeps evidence links pinned to the commit used for analysis.

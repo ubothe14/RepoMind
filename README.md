@@ -78,3 +78,13 @@ With the local services running, pull qwen2.5-coder:3b once with Ollama. The por
 Questions and completed answers are stored in local MongoDB. The signed-out workspace is shared on this installation. Removing an index retains conversation history and source. There is no automatic history expiry. Source labels establish where excerpts came from. Check the cited lines before relying on a claim.
 
 Run npm run test:chat with both models, Chroma and Ollama available. It creates a temporary MongoDB database and a disposable vector collection. The local evaluation checks ten fixture questions, five missing features and the original file ranges. It does not measure accuracy on arbitrary projects.
+
+## Architecture explorer
+
+Select a saved branch and click **Architecture** beside Code analysis. This uses the local snapshot and works without embeddings or chat.
+
+- In **Dependency graph**, arrows point from each importing file to the imported module. Drag nodes to rearrange them, pan and zoom, or use Inspect node for keyboard access. Focus file shows direct incoming and outgoing connections. Enable External and unresolved to include package names, built-ins and missing relative imports.
+- In **Request flows**, select a method and route. Dashed arrows are inferred from static syntax. Follow the source links below the graph to inspect the route, handler definition or call site at the selected commit.
+- **Mermaid preview** renders the visible graph locally. **Export .mmd** downloads its Mermaid source with the active filters. Manual node positions are specific to React Flow.
+
+The dependency overview shows up to 40 nodes and 80 distinct connections. Repeated imports share the first reference. Choose a focus file for a narrower view. Request flows support literal Express-style registrations on app, router, api, server and routes. Prefix mounting, runtime branches, callback order, dynamic dispatch and aliases beyond named ES imports may be missing or ambiguous. These diagrams cannot establish which code actually ran.

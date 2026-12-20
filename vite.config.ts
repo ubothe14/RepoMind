@@ -8,6 +8,8 @@ export default defineConfig({
   // Resolve lazy editor dependencies at startup to avoid reloading an open chat.
   optimizeDeps: {
     include: [
+      "@xyflow/react",
+      "@dagrejs/dagre",
       "monaco-editor/esm/vs/editor/editor.api",
       "monaco-editor/esm/vs/basic-languages/typescript/typescript.contribution",
       "monaco-editor/esm/vs/basic-languages/javascript/javascript.contribution",

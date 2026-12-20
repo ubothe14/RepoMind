@@ -15,9 +15,11 @@
     "test:chat": "tsx tests/chat-live.ts"
   },
   "dependencies": {
+    "@dagrejs/dagre": "^1.1.8",
     "@octokit/rest": "^22.0.1",
     "@radix-ui/react-slot": "^1.5.4",
     "@tanstack/react-query": "^5.108.9",
+    "@xyflow/react": "^12.12.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cookie-parser": "^1.4.7",
@@ -25,6 +27,7 @@
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
     "lucide-react": "^1.94.0",
+    "mermaid": "^11.17.2",
     "monaco-editor": "^0.52.2",
     "mongoose": "^8.24.15",
     "react": "^19.3.1",

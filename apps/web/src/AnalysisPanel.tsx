@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ScanSearch, ExternalLink } from "lucide-react";
 import { Button } from "./components/ui/button";
 import type { Analysis } from "../../api/src/analysis";
 
+const Architecture = lazy(() => import("./Architecture"));
 type Props = {
   owner: string;
   repo: {
@@ -14,6 +15,7 @@ type Props = {
   };
 };
 export function AnalysisPanel({ owner, repo }: Props) {
+  const [architecture, setArchitecture] = useState(false);
   const [expanded, toggle] = useState(false);
   const [section, select] = useState<
     "technologies" | "edges" | "symbols" | "statuses"
@@ -22,7 +24,7 @@ export function AnalysisPanel({ owner, repo }: Props) {
   const [limit, show] = useState(50);
   const { data, error, isFetching, refetch } = useQuery<Analysis>({
     queryKey: ["analysis", owner, repo._id, repo.snapshotId],
-    enabled: expanded,
+    enabled: expanded || architecture,
     staleTime: Infinity,
     retry: false,
     queryFn: async () => {
@@ -57,11 +59,18 @@ export function AnalysisPanel({ owner, repo }: Props) {
   const total = data?.statuses.length || 1;
   return (
     <div className="border-y border-white/10 px-4 py-3 bg-[#181825]">
-      <div className="flex items-center flex-wrap justify-between gap-2">
-        <h3 className="flex items-center gap-2 font-semibold">
+      <div className="flex items-center flex-wrap gap-2">
+        <h3 className="flex items-center gap-2 font-semibold mr-auto">
           <ScanSearch size={19} className="text-violet-300" />
           Code analysis
         </h3>
+        <Button
+          variant="outline"
+          aria-expanded={architecture}
+          onClick={() => setArchitecture(!architecture)}
+        >
+          {architecture ? "Hide architecture" : "Architecture"}
+        </Button>
         <Button
           variant="outline"
           aria-expanded={expanded}
@@ -74,6 +83,16 @@ export function AnalysisPanel({ owner, repo }: Props) {
               : "Analyze repository"}
         </Button>
       </div>
+      {architecture &&
+        (data ? (
+          <Suspense fallback="Loading graph…">
+            <Architecture data={data} repo={repo} />
+          </Suspense>
+        ) : error ? (
+          <Button onClick={() => refetch()}>Retry architecture</Button>
+        ) : (
+          <p role="status">Analyzing dependencies…</p>
+        ))}
       {expanded && (
         <div className="mt-4">
           {isFetching && <p role="status">Parsing local files…</p>}

@@ -98,3 +98,7 @@ These repository-scoped routes replace the proposed conversation routes above. T
 POST uses same-origin fetch and SSE. The first request ID becomes the conversation ID. A start event returns conversationId. Each delta has provisional text. The done event contains the authoritative saved turn with status complete or insufficient_evidence and all citations. Replace the draft with that turn. A terminal error has code, message and retryable. Read history to recover from disconnection.
 
 Reusing an identical completed request replays delta and done. Interrupted requests require fresh IDs. Stale snapshots, missing indexes and simultaneous requests on one thread return 409 before streaming. New turns can only use the current indexed snapshot.
+
+## Phase 7 architecture
+
+GET /api/v1/repositories/:id/analysis?snapshotId=... also returns routes. Each route has method, pattern, path, startLine, endLine and steps. A step includes name, kind, path, inclusive startLine and endLine, and parent. Parent is a zero-based step index or -1 for the route. Step kinds are handler, inline, expression and call. Resolved handlers point at definitions and unresolved calls retain their call sites. Interpret links as static inferences. The dependency graph consumes the existing edges field.
