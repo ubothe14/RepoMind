@@ -1,3 +1,4 @@
+import { AnalysisPanel } from "./AnalysisPanel";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -349,6 +350,13 @@ export function Explorer({ owner }: { owner: string }) {
               Sync
             </Button>
           </div>
+          {detail.data && (
+            <AnalysisPanel
+              owner={owner}
+              key={"analysis-" + detail.data.snapshotId}
+              repo={detail.data}
+            />
+          )}
           {detail.data && (
             <Viewer
               key={detail.data.snapshotId}

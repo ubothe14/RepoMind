@@ -32,3 +32,14 @@ GitHub sign-in is optional. The signed-out workspace is shared by anyone with ac
 Supported extensions are .js, .jsx, .ts, .tsx, .json and .md. Limits are 2,000 tree entries, 256 KiB per file and 20 MiB total eligible content. Inspect Skipped files for exclusions. A failed sync preserves the previous view. Retry Sync after restoring connectivity. Downloads run sequentially and larger imports can take time.
 
 Run npx tsx tests/live.ts for an optional network smoke test against the public RepoMind default branch using disposable MongoDB. It expects README.md to exist.
+
+## Analyze a branch
+
+Select an imported branch and click **Analyze repository**. Existing snapshots work without reimporting. The API reads saved blobs locally. The browser caches results by owner, repository and snapshot. Syncing to a new commit starts a fresh view.
+
+- Language counts are files by extension. Markdown uses plain text. JSON is validated. Tree-sitter parses JS, JSX, TS, TSX and package manifests. Files with syntax errors may yield partial results.
+- Stack evidence lists recognized packages in dependency sections and literal imports. A declaration alone does not establish runtime use. The list is curated and incomplete.
+- Dependencies include static imports, re-exports, literal require and dynamic import calls. Relative paths use extension and index lookup against the imported files. Bare names other than Node built-ins are labeled external. Aliases, workspace mappings, custom bundler resolution and computed names are not evaluated.
+- Symbols include functions, variables, classes, methods and TypeScript declarations. Select a source location to open the commit and inclusive line range on GitHub.
+
+Analysis runs on demand in the API process. Large snapshots may delay other requests. No repository scripts are run. The live smoke command also checks that the published repository yields symbols, dependencies and technology evidence.

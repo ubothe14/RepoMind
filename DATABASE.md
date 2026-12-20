@@ -31,3 +31,7 @@ Use a Chroma collection per embedding model revision and dimension. Include owne
 Mongoose creates repositories and sourceblobs on first use. No migration from Phase 2 is needed. Each repository has a unique ownerId, githubId and branch combination. The owner is local for signed-out access or the verified JWT subject. The current snapshotId, commitSha, file manifest and exclusions live together in one document. Source text is stored in MongoDB under owner, GitHub repository ID and blob SHA instead of the planned disk layout.
 
 Sync writes immutable blobs first, then replaces the manifest using the previous snapshotId as a condition. A failed or interrupted request can leave cached blobs. Retry the import or sync to reuse them. Removed files disappear from the manifest but cached text remains. Automatic garbage collection and historical snapshot retention are pending. For database recovery restore both collections from the same backup. Keep the database local.
+
+## Phase 4 analysis
+
+No migration or persistent analysis collections are required. The API reads only blobs listed in the selected owner and repository manifest. Each analysis request recomputes declarations and resolves references against that snapshot. The proposed edges collection and persistent parser cache remain future work.

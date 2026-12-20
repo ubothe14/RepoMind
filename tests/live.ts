@@ -24,6 +24,16 @@ try {
   const path = "/api/v1/repositories/" + result.body.id;
   const repo = (await client.get(path).set(headers)).body;
   console.log(repo.commitSha, repo.files.length, repo.excluded.length);
+  const resultAnalysis = await client
+    .get(path + "/analysis?snapshotId=" + repo.snapshotId)
+    .set(headers)
+    .expect(200);
+  const { languages, edges, technologies, symbols } = resultAnalysis.body;
+  console.log(languages, edges.length, symbols.length, [
+    ...new Set(technologies.map((t: { name: string }) => t.name)),
+  ]);
+  if (!edges.length || !symbols.length || !technologies.length)
+    throw Error("Missing analysis");
   const file = repo.files.find((x: { path: string }) => x.path === "README.md");
   await client
     .get(path + "/files/" + file._id + "?snapshotId=" + repo.snapshotId)

@@ -57,3 +57,17 @@ These local contracts override the proposed job and cursor shapes above until th
 | POST /repositories/:id/sync | Send an empty object. Returns 200 with id and unchanged. Failed requests leave the published manifest intact. |
 
 The current version supports the latest snapshot only. Durable jobs, historical access and deletion are pending.
+
+## Phase 4 analysis
+
+GET /api/v1/repositories/:id/analysis?snapshotId=... reads the current owner-scoped manifest. Returns 404 for inaccessible repositories, 409 for a missing or outdated snapshot ID and 503 for missing source blobs. A successful response includes snapshotId, commitSha and the following fields.
+
+| Field | Meaning |
+| --- | --- |
+| languages | File counts by language label |
+| statuses | One path and status per included file, using parsed, syntax errors, parse failed or plain text |
+| symbols | Name, kind, path, startLine and endLine |
+| technologies | Recognized technology name, evidence kind, path and line range, deduplicated by name, kind and path |
+| edges | Import specifier in name, kind (internal, external, builtin or unresolved), path, line range and nullable target path |
+
+All line ranges are one-based and inclusive. Evidence links must use the returned commit. Counts represent static observations on included files.

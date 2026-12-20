@@ -120,6 +120,7 @@ test("validates URL, resolves branches, publishes changes atomically and reuses 
       (await get(path)).body.files.map((f: { path: string }) => f.path),
     ).toEqual(["keep.js", "new.ts"]);
     await get(old).expect(409);
+    await get(path + "/analysis?snapshotId=" + first.snapshotId).expect(409);
   } finally {
     await mongoose.disconnect();
     await db.stop();

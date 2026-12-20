@@ -1,3 +1,4 @@
+import { analyze } from "./analysis";
 import express from "express";
 import mongoose from "mongoose";
 import { Octokit } from "@octokit/rest";
@@ -167,6 +168,31 @@ export function repositoryRoutes(http = fetch) {
   router.get("/repositories/:id", async (req, res) => {
     res.json(await find(req.params.id, res));
   });
+  router.get("/repositories/:id/analysis", async (req, res) => {
+    const repo = await find(req.params.id, res);
+    if (!repo.snapshotId || repo.snapshotId !== req.query.snapshotId)
+      throw new Problem(409, "Snapshot changed. Refresh and retry.");
+    const keys = repo.files.map((file) =>
+      [repo.ownerId, repo.githubId, file.sha].join(":"),
+    );
+    const blobs = await Blob.find({ _id: { $in: keys } }).lean();
+    const contents = new Map(blobs.map((b) => [String(b._id), b.text]));
+    const files = repo.files.map((file, i) => {
+      const text = contents.get(keys[i]);
+      if (typeof text !== "string" || !file.path)
+        throw new Problem(
+          503,
+          "Local source missing. Reimport the repository.",
+        );
+      return { path: file.path, text };
+    });
+    const result = await analyze(files);
+    res.json({
+      snapshotId: repo.snapshotId,
+      commitSha: repo.commitSha,
+      ...result,
+    });
+  });
   router.get("/repositories/:id/files/:file", async (req, res) => {
     const repo = await find(req.params.id, res);
     if (repo.snapshotId !== req.query.snapshotId)
@@ -205,12 +231,10 @@ export function repositoryRoutes(http = fetch) {
     try {
       const current = await Repo.findOne(key).lean();
       if (current && !previous) {
-        res
-          .status(409)
-          .json({
-            message: "Already imported. Select this branch and sync.",
-            repoId: current._id,
-          });
+        res.status(409).json({
+          message: "Already imported. Select this branch and sync.",
+          repoId: current._id,
+        });
         return;
       }
       const { data } = await gh.repos.getBranch({ owner, repo, branch });
@@ -333,20 +357,16 @@ export function repositoryRoutes(http = fetch) {
       return;
     }
     if ([404, 409, 422].includes(status)) {
-      res
-        .status(422)
-        .json({
-          message:
-            "Repository or branch unavailable. Check public visibility and branch name.",
-        });
+      res.status(422).json({
+        message:
+          "Repository or branch unavailable. Check public visibility and branch name.",
+      });
       return;
     }
-    res
-      .status(502)
-      .json({
-        message:
-          "Could not load repository. Check GitHub and MongoDB, then retry.",
-      });
+    res.status(502).json({
+      message:
+        "Could not load repository. Check GitHub and MongoDB, then retry.",
+    });
   };
   router.use(errors);
   return router;

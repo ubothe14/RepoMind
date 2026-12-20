@@ -4,8 +4,8 @@ The supplied tracker marked Phase 2 complete at 10%. The initial workspace conta
 
 - [x] **1. Planning** — [PRD](PRD.md), [architecture and layout](ARCHITECTURE.md), [storage](DATABASE.md), [API](API.md), [agent guide](AGENTS.md) and this tracker.
 - [ ] **2. Foundation** — Reported complete elsewhere. Locate the existing project first. Verify React/Vite, Express, MongoDB, design system and GitHub OAuth/JWT behavior. If unavailable, scaffold the foundation with a loopback-only local mode. Record runnable commands and smoke tests.
-- [ ] **3. GitHub integration** — Resolve public repositories, choose branches, import a pinned tree, browse source and sync. Test limits, rate errors and unchanged revisions.
-- [ ] **4. Analysis** — Parse supported languages, report stack evidence, imports, file counts and language distribution. Test malformed files, moves and missing imports.
+- [x] **3. GitHub integration** — Resolve public repositories, choose branches, import a pinned tree, browse source and sync. Test limits, rate errors and unchanged revisions.
+- [x] **4. Analysis** — Parse supported languages, report stack evidence, imports, file counts and language distribution. Test malformed files, moves and missing imports.
 - [ ] **5. Retrieval** — Index chunks with Ollama and Chroma. Verify incremental reuse, deletion, isolation and recovery after failed publication.
 - [ ] **6. Assistant** — Stream repository answers, persist history and open verified Monaco ranges. Pass the question suite in the PRD and demonstrate abstention.
 - [ ] **7. Architecture** — Explore dependency edges with React Flow and export Mermaid diagrams. Distinguish inferred request flows from observed execution.
@@ -25,3 +25,7 @@ The GitHub repository was empty before the planning push. The local foundation n
 ### Phase 3 local implementation
 
 Public branch selection, pinned imports, file browsing and manual sync are available. The live RepoMind smoke test imported 19 supported files from 1a8a4ba and verified an unchanged sync. Mocked tests cover rate limits, tree limits, changed and deleted files, and failed publication. The first implementation uses request-bound downloads and a read-only text viewer. Durable job progress, retained historical snapshots and Monaco remain follow-up work.
+
+### Phase 4 local implementation
+
+The analyzer inspected 24 files at published commit 2bfc992, returning 52 dependency references, 175 symbols and 13 distinct recognized technologies. Fixtures cover malformed JSON and TypeScript, missing imports and moved targets. Browser checks cover filtering and commit-pinned line links. Analysis runs on demand. Persistent incremental analysis and project-specific alias resolution remain open.
