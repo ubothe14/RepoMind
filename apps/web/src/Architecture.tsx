@@ -32,8 +32,8 @@ function loadMermaid() {
         startOnLoad: false,
         securityLevel: "strict",
         theme: "dark",
-        htmlLabels: false,
-        flowchart: { htmlLabels: false, useMaxWidth: false },
+
+        flowchart: { useMaxWidth: false },
       });
       resolve(api);
     };

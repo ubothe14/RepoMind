@@ -57,3 +57,9 @@ No schema migration or new collection is needed. Routes, dependency links and di
 ## Phase 8 studio
 
 No migration. Drafts are held in component memory by snapshot and format, including the selected path or PR number when applicable. Edits are discarded when the component unmounts. Model outputs and contact submissions are not stored in MongoDB. GitHub receives the contact text when the user continues to the external issue editor.
+
+## Phase 9 storage and recovery
+
+Mongoose creates loginsessions with a random JWT ID as _id, ownerId and an expiresAt TTL index. Every authenticated lookup checks expiration directly. Logout deletes the matching row. Existing pre-upgrade cookies have no matching record and require sign-in again. No repository migration is needed. The local owner is used only when OAuth is disabled.
+
+Removal drops referenced Chroma collections before deleting chat turns, shared blobs and finally the owner's branch manifests. This spans two stores without a transaction. If interrupted, stop competing operations, restore service connectivity and retry removal from the surviving manifest. Reimport and reindex for a fresh workspace. Reimport cannot recover deleted chats. Recovery of orphaned staging collections and interrupted cleanup requires operator review. Back up both stores together before upgrades.

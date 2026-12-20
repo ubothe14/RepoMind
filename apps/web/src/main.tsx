@@ -1,3 +1,4 @@
+import { Pause, Play } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Hero } from "./Hero";
 import { Explorer } from "./Explorer";
@@ -149,7 +150,7 @@ function Reading({ privacy }: { privacy: boolean }) {
             ],
             [
               "Retention",
-              "Source and conversation history remain on disk after removing an index. Drafts live in the current tab. Download your work before changing branches.",
+              "Removing an index leaves saved source and chats on disk. Use Local data settings to remove the repository and all its saved branches. Drafts live in the current tab. Download your work before changing branches.",
             ],
           ]
         : guides
@@ -172,6 +173,21 @@ function Reading({ privacy }: { privacy: boolean }) {
   );
 }
 function Site() {
+  const [still, setStill] = useState(
+    () => localStorage.getItem("repomind-still") === "true",
+  );
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-still", still);
+    localStorage.setItem("repomind-still", String(still));
+  }, [still]);
+  const [logoutError, setLogoutError] = useState(false);
+  useEffect(() => {
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") show(false);
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, []);
   const [hash, setHash] = useState(location.hash.slice(1));
   const [menu, show] = useState(false);
   const page: Page = Object.hasOwn(pages, hash) ? (hash as Page) : "home";
@@ -207,7 +223,7 @@ function Site() {
       icon: Server,
       title: "Local API",
       ok: !!data,
-      info: "Run npm run dev from the project root. The API listens on 127.0.0.1:4100.",
+      info: "Run npm run dev for development or npm start after building. Use the numeric loopback address.",
     },
     {
       icon: Database,
@@ -243,11 +259,25 @@ function Site() {
             ))}
           </div>
           <div className="actions">
+            <button
+              className="motion"
+              aria-label={still ? "Resume motion" : "Pause motion"}
+              onClick={() => setStill(!still)}
+            >
+              {still ? <Play size={15} /> : <Pause size={15} />}
+            </button>
             {data?.user ? (
               <Button
                 variant="outline"
                 onClick={async () => {
-                  await fetch("/api/v1/auth/logout", { method: "POST" });
+                  const result = await fetch("/api/v1/auth/logout", {
+                    method: "POST",
+                  }).catch(() => null);
+                  if (!result?.ok) {
+                    setLogoutError(true);
+                    return;
+                  }
+                  setLogoutError(false);
                   client.clear();
                   await refetch();
                 }}
@@ -274,14 +304,24 @@ function Site() {
           </div>
         </nav>
       </header>
-      <main id="main" tabIndex={-1}>
+      <main data-page={page} id="main" tabIndex={-1}>
+        {logoutError && (
+          <p role="alert">Sign out failed. Reconnect and retry.</p>
+        )}
         <div hidden={page !== "workspace" && page !== "home"}>
           {location.search.includes("auth=failed") && (
             <p role="alert">
               GitHub sign-in failed. Check the local OAuth settings.
             </p>
           )}
-          {data?.database ? (
+          {data?.configured && !data.user ? (
+            <div className="launch">
+              <Hero />
+              <Button asChild>
+                <a href="/api/v1/auth/github">Connect GitHub account</a>
+              </Button>
+            </div>
+          ) : data?.database ? (
             <Explorer
               home={page !== "workspace"}
               key={data.user?.id || "local"}

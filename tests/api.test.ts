@@ -66,6 +66,11 @@ test("persists GitHub identity, rejects replay and clears session", async () => 
       .set("Cookie", session)
       .expect(204)
       .expect("set-cookie", /session=;/);
+    await client
+      .get("/api/v1/repositories")
+      .set(host)
+      .set("Cookie", session)
+      .expect(401);
   } finally {
     await mongoose.disconnect();
     await db.stop();

@@ -1,9 +1,9 @@
 # RepoMind development tracker
 
-The supplied tracker marked Phase 2 complete at 10%. The initial workspace contained no application files or Git metadata. Track planning separately until foundation evidence is available. Checkboxes below record locally verified deliverables.
+Checkboxes record locally verified deliverables. See the evidence below for test scope and open work.
 
 - [x] **1. Planning** — [PRD](PRD.md), [architecture and layout](ARCHITECTURE.md), [storage](DATABASE.md), [API](API.md), [agent guide](AGENTS.md) and this tracker.
-- [ ] **2. Foundation** — Reported complete elsewhere. Locate the existing project first. Verify React/Vite, Express, MongoDB, design system and GitHub OAuth/JWT behavior. If unavailable, scaffold the foundation with a loopback-only local mode. Record runnable commands and smoke tests.
+- [ ] **2. Foundation** — The MERN stack and local mode run. Verify GitHub OAuth with a live account to close this phase.
 - [x] **3. GitHub integration** — Resolve public repositories, choose branches, import a pinned tree, browse source and sync. Test limits, rate errors and unchanged revisions.
 - [x] **4. Analysis** — Parse supported languages, report stack evidence, imports, file counts and language distribution. Test malformed files, moves and missing imports.
 - [x] **5. Retrieval** — Index chunks with Ollama and Chroma. Verify incremental reuse, deletion, isolation and recovery after failed publication.
@@ -45,3 +45,7 @@ React Flow and Mermaid share a filtered graph. The local API source check found 
 ### Phase 8 local implementation
 
 Six Markdown draft types were exercised with local Ollama, including the published Phase 7 commit and a public GitHub PR. Fifteen logic and API tests and eight browser tests passed. The local production build generated a README in Edge and flagged the output limit. Mobile navigation, contact drafting, Markdown editing and export were tested. Public deployment and independent review of generated content remain outstanding.
+
+### Phase 9 local verification
+
+The production build, 18 API and logic cases and nine Edge browser tests passed. Coverage includes rejected origins, session revocation, owner-scoped deletion, cache isolation and reduced motion. A 60-file fixture measured about 74 ms cold and 0.81 ms warm in one run. This is a local measurement, not a throughput guarantee. Live retrieval and chat fixtures passed. Open items include real OAuth, interrupted cross-store deletion recovery, larger load tests and public hosting controls.

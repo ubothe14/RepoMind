@@ -1,3 +1,4 @@
+import { clearChunkCache } from "./rag";
 import { draft, formats } from "./drafts";
 import { chatRouter } from "./chat";
 import { buildIndex, local, retrieve, RetrievalError } from "./rag";
@@ -165,6 +166,56 @@ export function repositoryRoutes(http = fetch) {
       ? next()
       : next(new Problem(503, "Start MongoDB and retry.")),
   );
+  // A repository's saved branches share source blobs. Remove them as one unit.
+  const operations = new Map<string, number>();
+  const deleting = new Set<string>();
+  router.use("/repositories", (req, res, next) => {
+    const owner = String(res.locals.ownerId);
+    const cleanup =
+      req.method === "DELETE" && /^\/[a-f\d]{24}\/?$/i.test(req.path);
+    if (deleting.has(owner) || (cleanup && operations.has(owner)))
+      return next(
+        new Problem(409, "Wait for active repository operations and retry."),
+      );
+    if (cleanup) {
+      deleting.add(owner);
+    } else operations.set(owner, (operations.get(owner) || 0) + 1);
+    res.once("close", () => {
+      if (cleanup) deleting.delete(owner);
+      else {
+        const count = (operations.get(owner) || 1) - 1;
+        if (count) operations.set(owner, count);
+        else operations.delete(owner);
+      }
+    });
+    next();
+  });
+  router.delete("/repositories/:id", async (req, res) => {
+    const repo = await find(req.params.id, res);
+    if (
+      !repo.snapshotId ||
+      req.body?.snapshotId !== repo.snapshotId ||
+      req.body?.confirm !== repo.fullName
+    )
+      throw new Problem(409, "Check the repository name and snapshot.");
+    const key = { ...scope(res), githubId: repo.githubId };
+    const siblings = await Repo.find(key).select("vectorIndex").lean();
+    for (const item of siblings)
+      if (item.vectorIndex?.name) await local.remove(item.vectorIndex.name);
+    await mongoose
+      .model("ChatTurn")
+      .deleteMany({
+        ...scope(res),
+        repoId: { $in: siblings.map((item) => String(item._id)) },
+      });
+    const prefix = key.ownerId + ":" + key.githubId + ":";
+    if (!/^(local|[a-f0-9]{24}):\d+:$/.test(prefix))
+      throw new Problem(409, "Invalid repository identity.");
+    await Blob.deleteMany({ _id: { $regex: "^" + prefix } });
+    await Repo.deleteMany(key);
+    clearChunkCache();
+    res.sendStatus(204);
+  });
   router.get("/repositories", async (_req, res) => {
     res.json(
       await Repo.find(scope(res))
@@ -472,7 +523,7 @@ export function repositoryRoutes(http = fetch) {
         ? await Repo.findOneAndUpdate(
             { ...key, snapshotId: current.snapshotId },
             changes,
-            { new: true },
+            { returnDocument: "after" },
           )
         : await Repo.create({ ...key, ...changes });
       if (!saved) throw new Problem(409, "Concurrent update. Retry.");
@@ -504,12 +555,10 @@ export function repositoryRoutes(http = fetch) {
       return;
     }
     if (status === 404 && _req.path.endsWith("/drafts")) {
-      res
-        .status(404)
-        .json({
-          message:
-            "GitHub could not find that change. Check the pull request number or commit.",
-        });
+      res.status(404).json({
+        message:
+          "GitHub could not find that change. Check the pull request number or commit.",
+      });
       return;
     }
     if ([404, 409, 422].includes(status)) {

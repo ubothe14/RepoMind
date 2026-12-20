@@ -1,6 +1,6 @@
 # HTTP API proposal
 
-Base path is /api/v1. JSON unless streaming. Local mode uses a server-selected owner and loopback access with host and origin checks. Reject cross-origin mutations. Future OAuth sessions use short-lived JWTs in secure HttpOnly cookies with CSRF protection. Never accept an owner ID from the client.
+Base path is /api/v1. JSON unless streaming. Local mode uses a server-selected owner and loopback access with host and origin checks. Reject cross-origin mutations. Configured OAuth sessions require a JWT in an HttpOnly cookie and an active database session. Never accept an owner ID from the client.
 
 | Method and path | Input | Success |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Base path is /api/v1. JSON unless streaming. Local mode uses a server-selected o
 | GET /repositories/:repoId/conversations | cursor | 200 items, nextCursor |
 | GET /conversations/:id/messages | cursor | 200 items, nextCursor |
 | POST /conversations/:id/messages | requestId, question | 200 text/event-stream |
-| DELETE /repositories/:repoId | — | 202 cleanup jobId |
+| DELETE /repositories/:id | snapshotId, confirm | 204 after local removal |
 
 GET inputs are query parameters. Use opaque cursors and return null at the end. Check parent membership for every nested ID. Duplicate import returns 409 with the existing accessible repoId. Concurrent sync returns the active sync job. Poll jobs until terminal.
 
@@ -41,7 +41,7 @@ Only validated citations become links. A done frame with status insufficient_evi
 Before streaming return JSON such as `{"code":"MODEL_UNAVAILABLE","message":"Start the local model service.","retryable":true}`. Use 400 for malformed input, 404 for missing or inaccessible resources, 409 for state conflicts, 413 for size limits, 422 for unsupported content, 429 with Retry-After for throttling and 503 for unavailable dependencies. Never expose upstream credentials or stack traces.
 ## Implemented local foundation
 
-GET /api/v1/session returns database and configured booleans plus user (null or id and name). GET /api/v1/auth/github starts sign-in. GET /api/v1/auth/github/callback consumes a single-use state, exchanges the code with PKCE and sets a one-hour HttpOnly SameSite=Lax cookie over local HTTP. POST /api/v1/auth/logout requires a matching Origin and clears the cookie with 204. Secure cookies and HTTPS are required before remote deployment. The repository endpoints above remain proposed.
+GET /api/v1/session returns database and configured booleans plus user (null or id and name). GET /api/v1/auth/github starts sign-in. GET /api/v1/auth/github/callback consumes a single-use state, exchanges the code with PKCE and sets a one-hour HttpOnly SameSite=Lax cookie over local HTTP. POST /api/v1/auth/logout requires a matching Origin and revokes the server session before clearing the cookie with 204. Secure cookies and HTTPS are required before remote deployment. See subsequent sections for implemented repository routes.
 
 ## Phase 3 implemented routes
 
@@ -108,3 +108,9 @@ GET /api/v1/repositories/:id/analysis?snapshotId=... also returns routes. Each r
 POST /api/v1/repositories/:id/drafts requires the current snapshotId and a kind of readme, api, onboarding, review, commit or pr. For review, value is a path in the saved manifest. For pr, value is a positive integer. The server selects the owner and repository. The commit is the saved revision. A PR uses its own current head and the API rejects a detected head or base change during the fetch.
 
 Success returns markdown, revision, partial and references containing label and url. Treat the text as untrusted Markdown. Input errors return 400, missing resources 404, stale snapshots and concurrent generation 409, missing evidence 422, GitHub rate limits 429 and model failures 503. Generation is request-bound with one concurrent draft per owner per API process.
+
+## Phase 9 local access and deletion
+
+When OAuth is configured, repository requests require a session (401 if absent). REPOMIND_REQUIRE_AUTH=true rejects incomplete configuration at startup. Logout returns 503 if a configured session cannot be revoked because MongoDB is offline. API responses use no-store. Per minute the server allows 240 API requests per socket address, including at most 20 auth requests, and 30 non-GET workspace requests or analysis reads per owner combined. A 429 includes Retry-After in seconds.
+
+DELETE /api/v1/repositories/:id accepts JSON with the current snapshotId and confirm equal to the full owner/repository name. A 409 indicates a mismatch or concurrent operation. A 204 covers all locally saved branches of the same GitHub repository for that owner, their linked indexes, turns and shared source. Removing just the index uses the separate index endpoint.

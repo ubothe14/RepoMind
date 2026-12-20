@@ -269,6 +269,28 @@ export async function buildIndex(
     });
   return { count: ref.count, reused, cleanupPending };
 }
+// Discard the previous entry when the active collection or any source bytes change.
+let cached:
+  { key: string; byId: Map<string, Chunk>; expires: number } | undefined;
+export function clearChunkCache() {
+  cached = undefined;
+}
+export async function verifiedChunks(files: FileSource[], ref: IndexRef) {
+  const hash = createHash("sha256").update(JSON.stringify(ref));
+  for (const file of files)
+    hash
+      .update(JSON.stringify([file.path, file.text.length]))
+      .update(file.text);
+  const key = hash.digest("hex");
+  if (cached?.key === key && cached.expires > Date.now()) return cached.byId;
+  const byId = new Map((await chunkFiles(files)).map((c) => [c.id, c]));
+  cached = { key, byId, expires: Date.now() + 120000 };
+  const expires = cached.expires;
+  setTimeout(() => {
+    if (cached?.key === key && cached.expires === expires) clearChunkCache();
+  }, 120000).unref();
+  return byId;
+}
 export async function retrieve(
   files: FileSource[],
   ref: IndexRef,
@@ -285,7 +307,7 @@ export async function retrieve(
     throw new RetrievalError("Missing or incomplete index. Rebuild it.", 409);
   const [v] = await db.embed(["search_query: " + question]);
   const ids = await db.query(id, v, ref.count);
-  const byId = new Map((await chunkFiles(files)).map((c) => [c.id, c]));
+  const byId = await verifiedChunks(files, ref);
   const matches: Chunk[] = [];
   let remaining = 8000;
   for (const key of ids) {

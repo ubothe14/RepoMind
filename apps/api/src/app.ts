@@ -1,8 +1,9 @@
+import { existsSync } from "node:fs";
 import { repositoryRoutes } from "./repositories";
 import express from "express";
 import cookieParser from "cookie-parser";
 import mongoose from "mongoose";
-import jwt from "jsonwebtoken";
+import { issueSession, authenticate, revokeSession, quota } from "./security";
 import { randomBytes, createHash } from "node:crypto";
 
 const schema = new mongoose.Schema(
@@ -59,22 +60,24 @@ export function createApp(
     res.set("Cache-Control", "no-store");
     next();
   });
-  api.get("/session", (req, res) => {
-    let user = null;
-    if (configured && req.cookies.session) {
-      try {
-        const claims = jwt.verify(req.cookies.session, key!, {
-          algorithms: ["HS256"],
-          issuer: "repomind",
-          audience: origin,
-        });
-        if (typeof claims === "object")
-          user = { id: claims.sub, name: claims.name };
-      } catch {
-        res.clearCookie("session", cookie);
-      }
-    }
-    res.json({ database: online(), configured, user });
+  const required = configured || env.REPOMIND_REQUIRE_AUTH === "true";
+  if (required && !configured)
+    throw new Error(
+      "GitHub OAuth credentials and a 32-character JWT secret are required.",
+    );
+  api.use(quota(240));
+  api.use("/auth", quota(20));
+  api.get("/session", async (req, res) => {
+    const active = configured
+      ? await authenticate(req.cookies.session, key!, origin)
+      : null;
+    if (!active && req.cookies.session && online())
+      res.clearCookie("session", cookie);
+    res.json({
+      database: online(),
+      configured,
+      user: active ? { id: active.id, name: active.name } : null,
+    });
   });
   api.get("/auth/github", (_req, res) => {
     if (!configured || !online())
@@ -139,14 +142,14 @@ export function createApp(
       const user = await User.findOneAndUpdate(
         { provider: "github", providerSubject: String(data.id) },
         { $set: { displayName: data.login } },
-        { upsert: true, new: true, runValidators: true },
+        { upsert: true, returnDocument: "after", runValidators: true },
       );
-      const session = jwt.sign({ name: user.displayName }, key!, {
-        subject: String(user._id),
-        issuer: "repomind",
-        audience: origin,
-        expiresIn: "1h",
-      });
+      const session = await issueSession(
+        String(user._id),
+        user.displayName,
+        key!,
+        origin,
+      );
       res
         .cookie("session", session, { ...cookie, maxAge: 3600000 })
         .redirect("/");
@@ -154,28 +157,56 @@ export function createApp(
       res.redirect("/?auth=failed");
     }
   });
-  api.post("/auth/logout", (_req, res) => {
+  api.post("/auth/logout", async (req, res) => {
+    if (configured && req.cookies.session) {
+      if (!online())
+        return res
+          .status(503)
+          .json({ message: "Reconnect MongoDB to revoke this session." });
+      await revokeSession(req.cookies.session, key!, origin);
+    }
     res.clearCookie("session", cookie).sendStatus(204);
   });
-  api.use((req, res, next) => {
-    res.locals.ownerId = "local";
-    if (configured && req.cookies.session) {
-      try {
-        const claims = jwt.verify(req.cookies.session, key!, {
-          algorithms: ["HS256"],
-          issuer: "repomind",
-          audience: origin,
-        });
-        if (typeof claims !== "object" || !claims.sub) throw Error();
-        res.locals.ownerId = claims.sub;
-      } catch {
-        res.status(401).json({ message: "Session expired. Reload the page." });
-        return;
-      }
-    }
+  const expensive = quota(30);
+  api.use(async (req, res, next) => {
+    const user = configured
+      ? await authenticate(req.cookies.session, key!, origin)
+      : null;
+    if (required && !user)
+      return res
+        .status(401)
+        .json({ message: "Sign in with GitHub to access your workspace." });
+    res.locals.ownerId = user?.id || "local";
+    if (req.method !== "GET" || req.path.endsWith("/analysis"))
+      return expensive(req, res, next);
     next();
   }, repositoryRoutes(http));
+  const safeError: express.ErrorRequestHandler = (_error, _req, res, next) => {
+    if (res.headersSent) return next(_error);
+    res.status(503).json({ message: "Service unavailable. Please retry." });
+  };
+  api.use(safeError);
   api.use((_req, res) => res.status(404).json({ code: "NOT_FOUND" }));
-  if (!origin.endsWith(":5173")) app.use(express.static("apps/web/dist"));
+  if (!origin.endsWith(":5173")) {
+    app.use("/assets", (req, res, next) => {
+      if (/^\/[\w.-]+\.(js|css)$/.test(req.path)) {
+        res.vary("Accept-Encoding");
+        if (
+          req.acceptsEncodings("gzip") === "gzip" &&
+          existsSync("apps/web/dist/assets" + req.path + ".gz")
+        ) {
+          res.type(req.path.endsWith(".css") ? "css" : "js");
+          res.set("Content-Encoding", "gzip");
+          req.url = req.path + ".gz";
+        }
+      }
+      next();
+    });
+    app.use(
+      "/assets",
+      express.static("apps/web/dist/assets", { immutable: true, maxAge: "1y" }),
+    );
+    app.use(express.static("apps/web/dist"));
+  }
   return app;
 }

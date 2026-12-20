@@ -1,3 +1,4 @@
+import { ArrowDown } from "lucide-react";
 import { Hero, Features } from "./Hero";
 import { Studio } from "./Studio";
 import { ChatPanel } from "./ChatPanel";
@@ -207,6 +208,7 @@ export function Explorer({ owner, home }: { owner: string; home: boolean }) {
   const [branch, setBranch] = useState("");
   const [chosen, choose] = useState("");
   const [busy, setBusy] = useState("");
+  const [cleanupError, setCleanupError] = useState("");
   const [message, setMessage] = useState("");
   const list = useQuery({
     queryKey: ["repositories", owner],
@@ -216,15 +218,23 @@ export function Explorer({ owner, home }: { owner: string; home: boolean }) {
   const detail = useQuery({
     queryKey: ["repo", owner, id],
     enabled: !!id,
+    staleTime: 30000,
     queryFn: () => api<Detail>("repositories/" + id),
   });
-  async function run(status: string, task: () => Promise<void>) {
+  async function run(
+    status: string,
+    task: () => Promise<void>,
+    cleanup = false,
+  ) {
     setBusy(status);
+    setCleanupError("");
     setMessage("");
     try {
       await task();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Please retry.");
+      (cleanup ? setCleanupError : setMessage)(
+        error instanceof Error ? error.message : "Please retry.",
+      );
     } finally {
       setBusy("");
     }
@@ -273,6 +283,19 @@ export function Explorer({ owner, home }: { owner: string; home: boolean }) {
     <>
       <div className={id && !home ? "launch compact" : "launch"}>
         <Hero />
+        {home && (
+          <button
+            className="scrollLink cursor-pointer"
+            onClick={() =>
+              document
+                .querySelector(".features")
+                ?.scrollIntoView({ block: "start" })
+            }
+          >
+            <ArrowDown size={17} />
+            Explore the tools
+          </button>
+        )}
         {home && id && (
           <a className="jump" href="#workspace">
             Resume workspace →
@@ -409,6 +432,61 @@ export function Explorer({ owner, home }: { owner: string; home: boolean }) {
                 repo={detail.data}
                 owner={owner}
               />
+            )}
+            {detail.data && (
+              <details className="border-t border-white/10">
+                <summary>Local data settings</summary>
+                <div className="px-5 pb-5 text-sm">
+                  <p className="text-zinc-300 mb-3">
+                    Remove all saved branches, conversations, source and indexes
+                    for {detail.data.fullName} from this workspace. GitHub is
+                    unchanged. Download unsaved drafts first.
+                  </p>
+                  <Button
+                    variant="outline"
+                    disabled={!!busy}
+                    className="text-rose-300"
+                    onClick={() => {
+                      const repo = detail.data;
+                      if (
+                        !repo ||
+                        prompt(
+                          "Type " +
+                            repo.fullName +
+                            " to permanently remove all its local data.",
+                        ) !== repo.fullName
+                      )
+                        return;
+                      void run(
+                        "Removing local data…",
+                        async () => {
+                          const response = await fetch(
+                            "/api/v1/repositories/" + repo._id,
+                            {
+                              method: "DELETE",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({
+                                confirm: repo.fullName,
+                                snapshotId: repo.snapshotId,
+                              }),
+                            },
+                          );
+                          if (!response.ok)
+                            throw Error(
+                              (await response.json()).message ||
+                                "Could not remove repository.",
+                            );
+                          location.reload();
+                        },
+                        true,
+                      );
+                    }}
+                  >
+                    Remove local repository
+                  </Button>
+                  {cleanupError && <p role="alert">{cleanupError}</p>}
+                </div>
+              </details>
             )}
           </section>
         </>

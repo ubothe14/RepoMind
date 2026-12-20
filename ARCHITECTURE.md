@@ -59,3 +59,9 @@ React Flow and Dagre lay out a bounded graph on the client. Mermaid loads on dem
 The React shell keeps the active workspace mounted during hash navigation. Express selects owner-scoped source, Tree-sitter route evidence or GitHub change metadata for local inference. Only the server constructs the evidence list. The studio displays Markdown in a plain textarea and does not execute it. The evidence list provides provenance, while model-written claims and citation numbers require human review.
 
 Built assets use same-origin requests with loopback binding, host and origin validation, a content security policy and frame restrictions. Public multi-user delivery still requires the deployment work described in README.md.
+
+## Implemented local runtime
+
+One Express process serves the loopback API and optionally the Vite build. The built site serves precompressed JavaScript and CSS with immutable asset caching. API responses bypass HTTP caching. A short-lived single-entry chunk cache checks the collection reference and source content before reuse. Repository removal clears it.
+
+MongoDB holds active session IDs. The process holds OAuth state, quotas and operation locks. A second API replica would require shared coordination. The development server and optional AI services belong on a trusted machine.

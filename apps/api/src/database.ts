@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 const dbPath = resolve(".data/mongo");
 await mkdir(dbPath, { recursive: true });
 const db = await MongoMemoryServer.create({
+  binary: { version: "7.0.24", downloadDir: resolve(".data/dev-mongo-bin") },
   instance: {
     dbPath,
     storageEngine: "wiredTiger",
